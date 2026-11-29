@@ -8,12 +8,11 @@ import com.modo.common.enums.YnType;
 public class TagDTO {
 
 	private int tagId;
-	private String tagName;              // 태그명 (# 없이 저장)
+	private String tagName;             
 	private YnType delYn;
 	private LocalDateTime regDate;
 	private LocalDateTime modDate;
-
-	private int lectureCount;            // 태그가 붙은 강의 수 (관리자 목록에서만 채움)
+	private int lectureCount;            
 
 	public TagDTO() {
 	}

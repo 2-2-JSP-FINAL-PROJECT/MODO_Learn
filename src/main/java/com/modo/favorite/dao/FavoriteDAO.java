@@ -10,10 +10,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.modo.common.enums.Difficulty;
+import com.modo.common.enums.SchoolLevel;
+import com.modo.common.enums.SourceType;
 import com.modo.common.enums.YnType;
 import com.modo.favorite.dto.FavoriteDTO;
 import com.modo.favorite.dto.FavoriteFolderDTO;
-import com.modo.lecture.dao.LectureDAO;
+import com.modo.lecture.dto.LectureDTO;
 
 // 현호작성
 // favorite_folder + favorite
@@ -51,7 +54,7 @@ public class FavoriteDAO {
 	}
 
 
-	// FolderId 조회 (주인 확인은 Service에서)
+	// FolderId 조회 
 	public FavoriteFolderDTO findFolderById(Connection conn, int folderId) throws SQLException {
 
 		String sql = "SELECT * FROM FAVORITE_FOLDER WHERE FOLDER_ID = ? AND DEL_YN = 'N'";
@@ -340,7 +343,7 @@ public class FavoriteDAO {
 	}
 
 
-	// FavoriteDTO 변환 매퍼 (FAVORITE_SELECT 기준)
+	// FavoriteDTO 변환 매퍼 (FAVORITE_SELECT 기준, 강의 카드에 쓸 값만)
 	private FavoriteDTO favoriteDtoMapper(ResultSet rs) throws SQLException {
 
 		FavoriteDTO dto = new FavoriteDTO();
@@ -352,8 +355,32 @@ public class FavoriteDAO {
 		dto.setRegDate(rs.getObject("FAV_REG_DATE", LocalDateTime.class));
 		dto.setModDate(rs.getObject("FAV_MOD_DATE", LocalDateTime.class));
 
-		// 강의 값은 LectureDAO 매퍼 그대로 사용 (L.* = LECTURE_SUMMARY 전체 컬럼)
-		dto.setLecture(LectureDAO.lectureDtoMapper(rs));
+		LectureDTO lec = new LectureDTO();
+		lec.setLecId(rs.getInt("LEC_ID"));
+		lec.setCatId(rs.getInt("CAT_ID"));
+		lec.setTitle(rs.getString("TITLE"));
+		lec.setTeacher(rs.getString("TEACHER"));
+		lec.setLecUrl(rs.getString("LEC_URL"));
+		lec.setVideoId(rs.getString("VIDEO_ID"));
+		lec.setViewCount(rs.getInt("VIEW_COUNT"));
+
+		// 문자열 -> ENUM값으로 변환
+		lec.setSourceType(SourceType.valueOf(rs.getString("SOURCE_TYPE")));
+		lec.setDifficulty(Difficulty.valueOf(rs.getString("DIFFICULTY")));
+		lec.setOwnYn(YnType.valueOf(rs.getString("OWN_YN")));
+		lec.setHotYn(YnType.valueOf(rs.getString("HOT_YN")));
+		lec.setNewYn(YnType.valueOf(rs.getString("NEW_YN")));
+
+		// 분류 (null = 전체)
+		String level = rs.getString("SCHOOL_LEVEL");
+		lec.setSchoolLevel(level == null ? null : SchoolLevel.valueOf(level));
+		lec.setGrade(rs.getObject("GRADE", Integer.class));
+		lec.setSubjectName(rs.getString("SUBJECT_NAME"));
+
+		lec.setAvgRating(rs.getDouble("AVG_RATING"));
+		lec.setReviewCount(rs.getInt("REVIEW_COUNT"));
+
+		dto.setLecture(lec);
 		return dto;
 	}
 }

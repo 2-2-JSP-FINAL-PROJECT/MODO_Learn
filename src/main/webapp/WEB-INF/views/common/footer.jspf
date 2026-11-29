@@ -5,8 +5,10 @@
 --%>
 </main>
 
-<%-- 오른쪽 고정 바로가기 --%>
-<aside class="quick-bar" aria-label="바로가기">
+<%-- 오른쪽 고정 바로가기
+	최근 본 강의 : 강의 상세에 들어가면 브라우저(localStorage)에 저장 -> 마우스를 올리거나 Tab 으로 들어오면 위아래로 펼쳐져 3개씩 보여 준다 (js/common.js 6번)
+	data-member : 로그인 회원마다 따로 저장하려고 쓰는 아이디 (비로그인은 빈 값) --%>
+<aside class="quick-bar" aria-label="바로가기" data-member="<%= loginUser == null ? "" : h(loginUser.getMemberId()) %>">
 	<ul>
 		<li>
 			<a href="<%= ctx %>/main#custom">
@@ -14,11 +16,22 @@
 				<span>맞춤 강의</span>
 			</a>
 		</li>
-		<li>
-			<a href="<%= ctx %>/mypage/history">
+		<li class="quick-recent">
+			<button type="button" class="quick-recent-trigger" aria-expanded="false" aria-controls="quick-recent-panel">
 				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
 				<span>최근 본 강의</span>
-			</a>
+				<span class="quick-recent-count" hidden><span class="sr-only">저장된 강의 </span><span class="js-recent-count">0</span><span class="sr-only">개</span></span>
+			</button>
+			<div class="quick-recent-panel" id="quick-recent-panel">
+				<button type="button" class="quick-recent-nav js-recent-prev" aria-label="이전 최근 본 강의 보기">
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</button>
+				<ol class="quick-recent-list js-recent-list" aria-label="최근 본 강의 목록"></ol>
+				<p class="quick-recent-empty js-recent-empty">아직 본 강의가 없어요</p>
+				<button type="button" class="quick-recent-nav js-recent-next" aria-label="다음 최근 본 강의 보기">
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</button>
+			</div>
 		</li>
 		<li>
 			<a href="<%= ctx %>/mypage/favorite">
@@ -27,7 +40,7 @@
 			</a>
 		</li>
 		<li>
-			<a href="<%= ctx %>/a11y">
+			<a href="<%= ctx %>/mypage/a11y">
 				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8" fill="currentColor"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 6M12 14.5l3 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 				<span>접근성</span>
 			</a>

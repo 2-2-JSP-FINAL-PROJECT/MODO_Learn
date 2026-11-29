@@ -1,0 +1,43 @@
+<%@ page pageEncoding="UTF-8" import="com.modo.a11y.dto.A11yCheckDTO, com.modo.a11y.dto.CheckResult" %>
+<%--
+	점검 기록 입력칸 (현호작성) - guide.jsp(등록) 와 checkForm.jsp(수정) 가 같이 쓴다
+	include 하기 전에 변수 1개를 만든다 :  A11yCheckDTO ck  (새로 쓰면 빈 DTO)
+--%>
+<div class="form-row">
+	<div class="form-field">
+		<label for="ck-page">점검한 화면 ID <span class="req" aria-hidden="true">*</span><span class="sr-only">(필수)</span></label>
+		<input id="ck-page" type="text" name="pageId" value="<%= h(ck.getPageId()) %>" required maxlength="10" placeholder="예 : UI-01">
+	</div>
+	<div class="form-field">
+		<label for="ck-day">점검한 날</label>
+		<input id="ck-day" type="date" name="checkDay" value="<%= ck.getCheckDay() == null ? "" : ck.getCheckDay().toString() %>" aria-describedby="ck-day-help">
+		<p id="ck-day-help" class="form-help">비우면 오늘</p>
+	</div>
+</div>
+
+<fieldset class="form-field">
+	<legend>결과 <span class="req" aria-hidden="true">*</span><span class="sr-only">(필수)</span></legend>
+	<div class="radio-chips">
+<% for (CheckResult r : CheckResult.values()) { %>
+		<label><input type="radio" name="checkResult" value="<%= r.name() %>"<%= r == ck.getCheckResult() ? " checked" : "" %> required> <%= r.getLabel() %></label>
+<% } %>
+	</div>
+</fieldset>
+
+<div class="form-field">
+	<label for="ck-tool">점검 방법 <span class="req" aria-hidden="true">*</span><span class="sr-only">(필수)</span></label>
+	<input id="ck-tool" type="text" name="toolName" value="<%= h(ck.getToolName()) %>" required maxlength="30" list="ck-tool-list">
+	<datalist id="ck-tool-list">
+		<option value="NVDA"></option>
+		<option value="내레이터"></option>
+		<option value="키보드"></option>
+		<option value="Lighthouse"></option>
+		<option value="눈으로 확인"></option>
+	</datalist>
+</div>
+
+<div class="form-field">
+	<label for="ck-memo">메모</label>
+	<textarea id="ck-memo" name="memo" maxlength="500" aria-describedby="ck-memo-help"><%= h(ck.getMemo()) %></textarea>
+	<p id="ck-memo-help" class="form-help">미흡이면 꼭 적어 주세요 : 무엇이 문제였고 어떻게 고쳤는지 (500자 이내)</p>
+</div>

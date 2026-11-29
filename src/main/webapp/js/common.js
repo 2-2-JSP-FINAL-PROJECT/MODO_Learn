@@ -2,6 +2,7 @@
    모두의 강의실 공통 스크립트 (현호작성)
    1. 전체 메뉴(☰) 열기·닫기   2. 학년 펼침 메뉴 키보드 지원
    3. 글자 크기 · 고대비      4. 강의 출처 사이트 이동   5. 맨 위로
+   6. 최근 본 강의 (오른쪽 바로가기)
    ===================================================================== */
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -13,6 +14,16 @@ document.addEventListener("DOMContentLoaded", function () {
 	}
 	function save(key, value) {
 		try { localStorage.setItem(key, value); } catch (e) { }
+	}
+
+	// 로그인 회원은 글자 크기·고대비를 서버(DB)에도 저장 -> 다른 기기에서도 같은 설정 (/mypage/a11y/quick, 204 응답)
+	function saveServer(params) {
+		if (root.getAttribute("data-login") !== "Y" || !window.fetch) return;
+		fetch(root.getAttribute("data-ctx") + "/mypage/a11y/quick", {
+			method: "POST",
+			headers: { "Content-Type": "application/x-www-form-urlencoded" },
+			body: params
+		}).catch(function () { });
 	}
 
 	/* ---------- 1. 전체 메뉴(☰) ---------- */
@@ -86,6 +97,7 @@ document.addEventListener("DOMContentLoaded", function () {
 			fontNow = fontSteps[(fontSteps.indexOf(fontNow) + 1) % fontSteps.length];
 			applyFont(fontNow);
 			save("modo.fontSize", fontNow);
+			saveServer("fontSize=" + fontNow);
 		});
 	}
 
@@ -96,6 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
 			root.classList.toggle("high-contrast", on);
 			contrastBtn.setAttribute("aria-pressed", on ? "true" : "false");
 			save("modo.contrast", on ? "Y" : "N");
+			saveServer("contrastYn=" + (on ? "Y" : "N"));
 		});
 	}
 
@@ -123,5 +136,140 @@ document.addEventListener("DOMContentLoaded", function () {
 			var main = document.getElementById("main");
 			if (main) main.focus({ preventScroll: true });
 		});
+	}
+
+	/* ---------- 6. 최근 본 강의 (오른쪽 바로가기) ---------- */
+	// 강의 상세에 들어가면 브라우저에 저장 (DB 안 씀) · 로그인 회원은 아이디별로 따로 저장
+	var RECENT_MAX = 10;         // 저장 개수
+	var RECENT_SHOW = 3;         // 한 번에 보이는 개수
+	var RECENT_TITLE_MAX = 18;   // 제목 글자 수 (넘으면 … 으로 자름)
+
+	var quickBar = document.querySelector(".quick-bar");
+	var member = quickBar ? quickBar.getAttribute("data-member") : "";
+	var recentKey = "modo.recent" + (member ? "." + member : "");
+
+	function loadRecent() {
+		try {
+			var list = JSON.parse(load(recentKey) || "[]");
+			return Array.isArray(list) ? list.filter(function (item) { return item && item.id > 0; }) : [];
+		} catch (e) {
+			return [];
+		}
+	}
+
+	// 강의 상세 : 지금 강의를 맨 앞에 저장 (이미 있던 강의는 맨 앞으로 옮긴다)
+	function saveRecent() {
+		var src = document.querySelector("[data-recent-id]");
+		if (!src) return;
+		var id = Number(src.getAttribute("data-recent-id"));
+		if (!(id > 0)) return;
+
+		var list = loadRecent().filter(function (item) { return item.id !== id; });
+		list.unshift({ id: id, title: src.getAttribute("data-recent-title") || "" });
+		save(recentKey, JSON.stringify(list.slice(0, RECENT_MAX)));
+	}
+	saveRecent();
+
+	var recentBox = document.querySelector(".quick-recent");
+	if (quickBar && recentBox) {
+		var recentTrigger = recentBox.querySelector(".quick-recent-trigger");
+		var recentList = recentBox.querySelector(".js-recent-list");
+		var recentEmpty = recentBox.querySelector(".js-recent-empty");
+		var recentPrev = recentBox.querySelector(".js-recent-prev");
+		var recentNext = recentBox.querySelector(".js-recent-next");
+		var recentCountWrap = recentBox.querySelector(".quick-recent-count");
+		var recentCount = recentBox.querySelector(".js-recent-count");
+		var recentStart = 0;   // 지금 보이는 첫 번째 칸 번호
+
+		function cutTitle(title) {
+			return title.length > RECENT_TITLE_MAX ? title.slice(0, RECENT_TITLE_MAX) + "…" : title;
+		}
+
+		function renderRecent() {
+			var list = loadRecent();
+			recentStart = Math.max(0, Math.min(recentStart, list.length - RECENT_SHOW));
+
+			// 제목은 textContent 로 넣는다 (저장된 글자가 HTML 로 해석되지 않게)
+			recentList.innerHTML = "";
+			list.slice(recentStart, recentStart + RECENT_SHOW).forEach(function (item) {
+				var title = String(item.title);
+				var a = document.createElement("a");
+				a.className = "quick-recent-item";
+				a.href = root.getAttribute("data-ctx") + "/lecture/detail?lecId=" + item.id;
+				a.textContent = cutTitle(title);
+				a.title = title;
+				a.setAttribute("aria-label", title);
+				var li = document.createElement("li");
+				li.appendChild(a);
+				recentList.appendChild(li);
+			});
+
+			var has = list.length > 0;
+			recentList.hidden = !has;
+			recentEmpty.hidden = has;
+			recentPrev.hidden = !has;
+			recentNext.hidden = !has;
+			recentPrev.disabled = recentStart === 0;
+			recentNext.disabled = recentStart + RECENT_SHOW >= list.length;
+			recentCountWrap.hidden = !has;
+			recentCount.textContent = list.length;
+		}
+
+		function setRecentOpen(open) {
+			recentBox.classList.toggle("is-open", open);
+			quickBar.classList.toggle("is-recent-open", open);
+			recentTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+		}
+
+		// ▲ ▼ : 한 칸씩 넘긴다. 끝에 닿아 버튼이 꺼지면 초점을 첫 번째 강의로 옮긴다
+		function moveRecent(step, btn) {
+			recentStart += step;
+			renderRecent();
+			if (btn.disabled) {
+				var first = recentList.querySelector("a");
+				if (first) first.focus();
+			}
+		}
+		recentPrev.addEventListener("click", function () { moveRecent(-1, recentPrev); });
+		recentNext.addEventListener("click", function () { moveRecent(1, recentNext); });
+
+		// 마우스를 올리거나, Tab 으로 들어오거나, 누르면 펼친다
+		recentBox.addEventListener("mouseenter", function () { setRecentOpen(true); });
+		recentBox.addEventListener("mouseleave", function () { setRecentOpen(false); });
+		var recentEscClosed = false;   // Esc 로 닫고 버튼으로 초점을 돌릴 때는 다시 펼치지 않는다
+		recentBox.addEventListener("focusin", function () {
+			if (recentEscClosed) { recentEscClosed = false; return; }
+			setRecentOpen(true);
+		});
+		recentBox.addEventListener("focusout", function (e) {
+			if (!recentBox.contains(e.relatedTarget)) setRecentOpen(false);
+		});
+		recentTrigger.addEventListener("click", function () { setRecentOpen(true); });
+		document.addEventListener("click", function (e) {
+			if (!recentBox.contains(e.target)) setRecentOpen(false);
+		});
+		recentBox.addEventListener("keydown", function (e) {
+			if (e.key !== "Escape") return;
+			setRecentOpen(false);
+			if (document.activeElement !== recentTrigger) {
+				recentEscClosed = true;
+				recentTrigger.focus();
+			}
+		});
+
+		// 뒤로가기로 돌아온 화면(브라우저에 저장된 화면)도 최신 목록으로 다시 그린다
+		window.addEventListener("pageshow", function (e) {
+			if (!e.persisted) return;
+			saveRecent();
+			recentStart = 0;
+			setRecentOpen(false);
+			renderRecent();
+		});
+		// 다른 탭에서 강의를 보면 이 탭 목록도 바꾼다
+		window.addEventListener("storage", function (e) {
+			if (e.key === recentKey) renderRecent();
+		});
+
+		renderRecent();
 	}
 });

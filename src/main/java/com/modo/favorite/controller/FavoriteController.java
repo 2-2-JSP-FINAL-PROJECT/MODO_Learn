@@ -120,17 +120,31 @@ public class FavoriteController extends HttpServlet {
 	}
 
 
-	// Favorite Create (강의 상세에서 폴더 골라 찜) -> 강의 상세로
+	// Favorite Create (강의 상세의 폴더 선택 창에서 찜) -> 강의 상세로
+	// folderName 이 있으면 새 폴더를 만들고 그 폴더에 찜 (선택 창의 "새 폴더 만들기")
 	private void add(HttpServletRequest req,
 			HttpServletResponse resp) throws ServletException, IOException {
 
+		Integer lecId = parseInt(req.getParameter("lecId"));
+		if (lecId == null) {
+			resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+			return;
+		}
+
 		try {
-			int lecId = parseId(req.getParameter("lecId"));
-			favoriteService.add(memberId(req), lecId, parseInt(req.getParameter("folderId")));
+			String memberId = memberId(req);
+			String newFolderName = trim(req.getParameter("folderName"));
+			Integer folderId = (newFolderName != null)
+					? Integer.valueOf(favoriteService.addFolder(memberId, newFolderName))
+					: parseInt(req.getParameter("folderId"));
+
+			favoriteService.add(memberId, lecId, folderId);
 			resp.sendRedirect(req.getContextPath() + "/lecture/detail?lecId=" + lecId + "&fav=on");
 
 		} catch (ModoException e) {
-			resp.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+			// 실패 메시지를 세션에 잠깐 담고 강의 상세로 (상세 JSP에서 꺼내고 지움)
+			req.getSession().setAttribute("favError", e.getMessage());
+			resp.sendRedirect(req.getContextPath() + "/lecture/detail?lecId=" + lecId + "&fav=error");
 		}
 	}
 
