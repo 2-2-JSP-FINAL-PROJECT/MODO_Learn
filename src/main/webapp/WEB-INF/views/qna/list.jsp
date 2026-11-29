@@ -1,10 +1,10 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.List" %>
-<%@ page import="com.modo.qna.dto.QuestionDto" %>
+<%@ page import="com.modo.qna.dto.QuestionDTO" %>
 <%
 	// QnaController 가 request.setAttribute("questionList", list) 로 담아 보낸 목록 꺼내기
-	// TODO ① request 에서 "questionList" 꺼내서 List<QuestionDto> 로 형변환
-	List<QuestionDto> list = null;
+	// TODO ① request 에서 "questionList" 꺼내서 List<QuestionDTO> 로 형변환
+	List<QuestionDTO> list = null;
 %>
 <!DOCTYPE html>
 <html>
@@ -21,7 +21,7 @@
     <th>상태</th><th>조회</th><th>작성일</th>
   </tr>
 <%
-	// TODO ② for 문으로 list 에서 QuestionDto 를 하나씩 꺼내기
+	// TODO ② for 문으로 list 에서 QuestionDTO 를 하나씩 꺼내기
 %>
   <tr>
     <td><%-- TODO 번호 --%></td>
