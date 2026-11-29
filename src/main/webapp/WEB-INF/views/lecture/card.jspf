@@ -1,0 +1,36 @@
+<%@ page pageEncoding="UTF-8" import="com.modo.lecture.dto.LectureDTO, com.modo.access.dto.AccessSummaryDTO, com.modo.common.enums.YnType" %>
+<%--
+	강의 카드 1개 (현호작성) - 강의 목록 · 자체제작 · 자막·수어 강의에서 같이 쓴다
+	include 하기 전에 변수 2개를 만든다 :  LectureDTO lec (필수),  AccessSummaryDTO acc (자막·수어 뱃지, 없으면 null)
+	모양은 main.css 의 .lec-card, 칸 나열은 lecture.css 의 .lec-grid
+--%>
+<li class="lec-card lv-<%= lec.getSchoolLevel() == null ? "ALL" : lec.getSchoolLevel().name() %>">
+	<a href="<%= ctx %>/lecture/detail?lecId=<%= lec.getLecId() %>">
+		<div class="lec-thumb">
+<% if (lec.getThumbnailUrl() != null) { %>
+			<img src="<%= lec.getThumbnailUrl() %>" alt="" loading="lazy">
+<% } %>
+			<span class="lec-subject"><%= h(lec.getSubjectName() == null ? "전체 과목" : lec.getSubjectName()) %></span>
+			<strong class="lec-thumb-title" aria-hidden="true"><%= h(lec.getTitle()) %></strong>
+			<span class="lec-badge"><%= h(lec.getCategoryName()) %></span>
+		</div>
+		<div class="lec-body">
+			<p class="lec-flags">
+<% if (lec.getHotYn() == YnType.Y) { %>				<span class="badge badge-hot">인기</span><% } %>
+<% if (lec.getNewYn() == YnType.Y) { %>				<span class="badge badge-new">NEW</span><% } %>
+<% if (lec.getOwnYn() == YnType.Y) { %>				<span class="badge badge-own">자체제작</span><% } %>
+<% if (acc != null && acc.getCaptionYn() == YnType.Y) { %>				<span class="badge badge-acc">자막</span><% } %>
+<% if (acc != null && acc.getSignYn() == YnType.Y) { %>				<span class="badge badge-acc">수어</span><% } %>
+<% if (acc != null && acc.getAudioDescYn() == YnType.Y) { %>				<span class="badge badge-acc">음성해설</span><% } %>
+			</p>
+			<p class="lec-title"><%= h(lec.getTitle()) %></p>
+			<p class="lec-meta">
+				<span><%= lec.getSourceType().getLabel() %></span>
+				<span>조회 <%= String.format("%,d", lec.getViewCount()) %></span>
+<% if (lec.getReviewCount() > 0) { %>
+				<span><span aria-hidden="true">★</span> 별점 <%= lec.getAvgRating() %> (<%= lec.getReviewCount() %>)</span>
+<% } %>
+			</p>
+		</div>
+	</a>
+</li>

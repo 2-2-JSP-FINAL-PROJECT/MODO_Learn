@@ -1,4 +1,4 @@
-<%@ page pageEncoding="UTF-8" import="com.modo.member.dto.LoginUser, com.modo.common.enums.SchoolLevel" %>
+<%@ page pageEncoding="UTF-8" import="com.modo.member.dto.LoginUser, com.modo.common.enums.SchoolLevel, com.modo.a11y.dto.A11ySettingDTO, java.net.URLEncoder, java.nio.charset.StandardCharsets" %>
 <%--
 	공통 헤더 (현호작성) /
 
@@ -10,7 +10,7 @@
 		<%@ include file="/WEB-INF/views/common/footer.jspf" %>
 
 	menu 값 : ELEM | MIDDLE | HIGH | own | quiz | suggest | qna | notice | custom
-	여기서 만든 변수 ctx, loginUser 와 메서드 h() 는 본문 JSP 와 footer 에서도 쓸 수 있다
+	여기서 만든 변수 ctx, loginUser, a11y 와 메서드 h() 는 본문 JSP 와 footer 에서도 쓸 수 있다
 	(같은 이름의 변수·메서드를 본문 JSP 에서 또 만들면 안 된다)
 	JSP 안의 자바는 Java 11 문법까지만 쓴다 (Tomcat JSP 컴파일러 기준)
 --%>
@@ -48,6 +48,11 @@
 	private String on(String menu, String target) {
 		return target.equals(menu) ? " class=\"on\" aria-current=\"page\"" : "";
 	}
+
+	// 링크 주소에 넣을 값 (한글·특수문자를 % 형식으로, null 이면 빈 글자)
+	private String enc(Object value) {
+		return value == null ? "" : URLEncoder.encode(String.valueOf(value), StandardCharsets.UTF_8);
+	}
 %>
 <%
 	String ctx = request.getContextPath();
@@ -58,13 +63,18 @@
 	String menu = (String) request.getAttribute("menu");
 	if (menu == null) menu = "";
 
-	// 통합검색 : 검색 결과 화면에서는 입력한 검색어를 그대로 보여준다
+	// 통합검색 (강의 검색) : 검색 결과 화면에서는 입력한 검색어·범위를 그대로 보여준다
 	String searchQ = request.getParameter("q");
 	String searchScope = request.getParameter("scope");
-	if (searchScope == null) searchScope = "all";
+	searchScope = (searchScope == null) ? "all" : searchScope.toLowerCase();
+	if (!"title".equals(searchScope) && !"tag".equals(searchScope)) searchScope = "all";
+
+	// 로그인 회원 접근성 설정 (A11yFilter가 세션에 올림) -> 화면 그리기 전에 html class 로 적용
+	A11ySettingDTO a11y = (A11ySettingDTO) session.getAttribute("a11y");
+	String htmlClass = (a11y == null) ? "" : a11y.getHtmlClass();
 %>
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-ctx="<%= ctx %>"<%= htmlClass.isEmpty() ? "" : " class=\"" + htmlClass + "\"" %><% if (a11y != null) { %> data-login="Y" data-font="<%= a11y.getFontSize().getCssName() %>" data-contrast="<%= a11y.getContrastYn() %>"<% } %>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -75,9 +85,15 @@
 <link rel="stylesheet" href="<%= ctx %>/css/common.css">
 <script>
 	// 저장해 둔 글자 크기·고대비를 화면이 그려지기 전에 먼저 적용 (깜빡임 방지)
+	// 로그인 회원은 서버(DB) 설정이 html class 로 이미 들어가 있음 -> 브라우저 저장값을 서버 값으로 맞춘다
 	(function () {
 		try {
 			var root = document.documentElement;
+			if (root.getAttribute("data-login") === "Y") {
+				localStorage.setItem("modo.fontSize", root.getAttribute("data-font"));
+				localStorage.setItem("modo.contrast", root.getAttribute("data-contrast"));
+				return;
+			}
 			var font = localStorage.getItem("modo.fontSize");
 			if (font === "large" || font === "xlarge") root.classList.add("font-" + font);
 			if (localStorage.getItem("modo.contrast") === "Y") root.classList.add("high-contrast");
@@ -110,7 +126,7 @@
 						<span aria-hidden="true">◐</span> 고대비
 					</button>
 				</li>
-				<li><a href="<%= ctx %>/a11y">접근성 설정</a></li>
+				<li><a href="<%= ctx %>/mypage/a11y">접근성 설정</a></li>
 				<li><a href="<%= ctx %>/notice">공지사항</a></li>
 				<li><a href="<%= ctx %>/qna">Q&amp;A</a></li>
 			</ul>
@@ -131,16 +147,16 @@
 				<span class="logo-text">모두의 강의실<small>초·중·고 무료 강의 큐레이션</small></span>
 			</a>
 
-			<form class="search-box" role="search" action="<%= ctx %>/search" method="get">
+			<%-- 강의 검색 : 전체(강의명 + 태그) / 강의명 / 태그 -> 강의 목록 화면 --%>
+			<form class="search-box" role="search" action="<%= ctx %>/lecture/list" method="get">
 				<label class="sr-only" for="search-scope">검색 범위</label>
 				<select id="search-scope" name="scope">
-					<option value="all"<%= "all".equals(searchScope) ? " selected" : "" %>>통합검색</option>
-					<option value="lecture"<%= "lecture".equals(searchScope) ? " selected" : "" %>>강의</option>
-					<option value="qna"<%= "qna".equals(searchScope) ? " selected" : "" %>>Q&amp;A</option>
-					<option value="notice"<%= "notice".equals(searchScope) ? " selected" : "" %>>공지사항</option>
+					<option value="all"<%= "all".equals(searchScope) ? " selected" : "" %>>전체</option>
+					<option value="title"<%= "title".equals(searchScope) ? " selected" : "" %>>강의명</option>
+					<option value="tag"<%= "tag".equals(searchScope) ? " selected" : "" %>>태그</option>
 				</select>
 				<label class="sr-only" for="search-q">검색어</label>
-				<input id="search-q" type="search" name="q" value="<%= h(searchQ) %>" placeholder="강의명, 강사명, 과목을 검색해 보세요." maxlength="50">
+				<input id="search-q" type="search" name="q" value="<%= h(searchQ) %>" placeholder="강의명이나 태그로 검색해 보세요." maxlength="50">
 				<button type="submit" class="search-btn">
 					<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 					<span class="sr-only">검색</span>
@@ -159,7 +175,7 @@
 <%	if (loginUser.isAdmin()) { %>
 				<a class="user-link" href="<%= ctx %>/admin">관리자 페이지</a>
 <%	} else { %>
-				<a class="user-link" href="<%= ctx %>/mypage">마이페이지</a>
+				<a class="user-link" href="<%= ctx %>/mypage/favorite/list">마이페이지</a>
 <%	} %>
 				<%-- 로그아웃은 POST (링크 하나로 강제 로그아웃되는 것을 막는다) --%>
 				<form class="logout-form" action="<%= ctx %>/member/logout" method="post">
@@ -262,7 +278,7 @@
 							</form>
 						</li>
 <% } else { %>
-						<li><a href="<%= ctx %>/mypage">마이페이지</a></li>
+						<li><a href="<%= ctx %>/mypage/favorite/list">마이페이지</a></li>
 						<li><a href="<%= ctx %>/mascot">내 마스코트</a></li>
 						<li>
 							<form class="logout-form" action="<%= ctx %>/member/logout" method="post">
@@ -270,7 +286,7 @@
 							</form>
 						</li>
 <% } %>
-						<li><a href="<%= ctx %>/a11y">접근성 설정</a></li>
+						<li><a href="<%= ctx %>/mypage/a11y">접근성 설정</a></li>
 					</ul>
 				</div>
 			</div>

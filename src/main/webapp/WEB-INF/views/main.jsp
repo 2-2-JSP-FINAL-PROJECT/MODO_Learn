@@ -1,16 +1,18 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"
-	import="java.util.List, java.util.Arrays, java.net.URLEncoder, java.nio.charset.StandardCharsets" %>
+	import="java.util.List, java.util.Arrays, java.util.Collections, java.net.URLEncoder, java.nio.charset.StandardCharsets,
+		com.modo.lecture.dto.LectureDTO, com.modo.access.dto.AccessSummaryDTO" %>
 <%--
 	메인 화면 (현호작성)
 
-	컨트롤러(/main)가 request 에 넣어 주면 쓰는 값 (없으면 기본값으로 화면을 그린다)
-		subjects       : List<String>  과목 목록 (category.subject_name)   없으면 기본 과목 8개
-		mySchoolLevel  : String        로그인한 회원의 학교급 (ELEM / MIDDLE / HIGH / NONE)
-		myGrade        : Integer       로그인한 회원의 학년
+	컨트롤러(MainController, /main)가 request 에 넣어 주면 쓰는 값 (없으면 기본값으로 화면을 그린다)
+		subjects       : List<String>       과목 목록 (category.subject_name)   없으면 기본 과목 8개
+		mySchoolLevel  : String             로그인한 회원의 학교급 (ELEM / MIDDLE / HIGH / NONE)
+		myGrade        : Integer            로그인한 회원의 학년
+		popularList    : List<LectureDTO>   인기 강의 (조회수 순)
+		gradeList      : List<LectureDTO>   내 학년 인기 강의 (로그인, 학부모·교사는 전체 인기 강의)
+		favoriteList   : List<LectureDTO>   최근 찜한 강의 (로그인)
 	→ 로그인하면 맞춤형 강의검색의 학교급·학년이 미리 선택된다 (다른 것으로 바꿀 수 있음)
-
-	강의 카드 (인기 강의 / 최근 본 강의 / 찜한 강의 / 내 학년 인기 강의) 는
-	강의 DTO·DAO 가 생기면 아래 "카드 자리" 에 반복문으로 넣는다. 지금은 안내 문구를 보여준다.
+	강의 카드는 lecture/card.jspf 를 같이 쓴다 (목록 화면과 같은 모양)
 --%>
 <%
 	request.setAttribute("menu", "main");
@@ -38,6 +40,18 @@
 		if (pickLevel == SchoolLevel.NONE) pickLevel = null;
 	}
 	Integer pickGrade = (pickLevel != null && pickLevel.isValidGrade(myGrade)) ? myGrade : null;
+
+	// 강의 카드 목록 (없으면 빈 목록 -> 안내 문구)
+	@SuppressWarnings("unchecked")
+	List<LectureDTO> popularList = (List<LectureDTO>) request.getAttribute("popularList");
+	@SuppressWarnings("unchecked")
+	List<LectureDTO> gradeList = (List<LectureDTO>) request.getAttribute("gradeList");
+	@SuppressWarnings("unchecked")
+	List<LectureDTO> favoriteList = (List<LectureDTO>) request.getAttribute("favoriteList");
+	if (popularList == null) popularList = Collections.emptyList();
+	if (gradeList == null) gradeList = Collections.emptyList();
+	if (favoriteList == null) favoriteList = Collections.emptyList();
+	String gradeTabName = pickLevel != null ? "내 학년 인기 강의" : "추천 강의";
 %>
 <%!
 	// 과목 이름 -> 아이콘 (svg path). 모르는 과목은 책 아이콘
@@ -73,6 +87,8 @@
 
 <%-- 메인 화면 전용 스타일 (본문보다 먼저 읽어서 화면이 깨져 보이지 않게) --%>
 <link rel="stylesheet" href="<%= ctx %>/css/main.css">
+<%-- 강의 카드 뱃지 (인기·NEW·자체제작) --%>
+<link rel="stylesheet" href="<%= ctx %>/css/lecture.css">
 
 <%-- ===================== 1. 메인 배너 ===================== --%>
 <section class="main-hero">
@@ -211,19 +227,20 @@
 			</a>
 <% } else { %>
 			<div class="tabs" role="tablist" aria-label="맞춤형 강의 종류">
-				<button type="button" role="tab" id="tab-recent" aria-controls="panel-recent" aria-selected="true">최근 본 강의</button>
+				<button type="button" role="tab" id="tab-grade" aria-controls="panel-grade" aria-selected="true"><%= gradeTabName %></button>
 				<button type="button" role="tab" id="tab-favorite" aria-controls="panel-favorite" aria-selected="false" tabindex="-1">찜한 강의</button>
-				<button type="button" role="tab" id="tab-grade" aria-controls="panel-grade" aria-selected="false" tabindex="-1">내 학년 인기 강의</button>
+				<button type="button" role="tab" id="tab-popular" aria-controls="panel-popular" aria-selected="false" tabindex="-1">전체 인기 강의</button>
 			</div>
-			<a class="sec-link" href="<%= ctx %>/mypage">마이페이지에서 전체 보기
+			<a class="sec-link" href="<%= ctx %>/mypage/favorite/list">찜한 강의 전체 보기
 				<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 			</a>
 <% } %>
 		</div>
 
 <% if (loginUser == null) { %>
-		<%-- 카드 자리 : 인기 강의 (조회수 순) --%>
+		<%-- 인기 강의 (조회수 순) --%>
 		<div class="lec-carousel">
+<%	if (popularList.isEmpty()) { %>
 			<div class="empty-box">
 				<span class="empty-icon" aria-hidden="true">
 					<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4 6-.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -232,34 +249,19 @@
 				<p class="empty-desc">강의가 등록되면 조회수가 많은 순서로 여기에 보여 드릴게요.</p>
 				<a class="btn btn-sm" href="<%= ctx %>/lecture/list">전체 강의 보기</a>
 			</div>
+<%	} else { %>
+			<ul class="lec-track js-lec-track" aria-label="인기 강의">
+<%		for (LectureDTO lec : popularList) {
+			AccessSummaryDTO acc = null; %>
+<%@ include file="/WEB-INF/views/lecture/card.jspf" %>
+<%		} %>
+			</ul>
+<%	} %>
 		</div>
 <% } else { %>
-		<%-- 카드 자리 : 최근 본 강의 (watch_log) --%>
-		<div class="lec-carousel tab-panel" role="tabpanel" id="panel-recent" aria-labelledby="tab-recent">
-			<div class="empty-box">
-				<span class="empty-icon" aria-hidden="true">
-					<svg viewBox="0 0 24 24" width="34" height="34"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-				</span>
-				<p class="empty-title">아직 본 강의가 없어요</p>
-				<p class="empty-desc">강의를 보면 여기에서 바로 이어서 볼 수 있어요.</p>
-				<a class="btn btn-sm" href="<%= ctx %>/lecture/list">강의 둘러보기</a>
-			</div>
-		</div>
-
-		<%-- 카드 자리 : 찜한 강의 (favorite) --%>
-		<div class="lec-carousel tab-panel" role="tabpanel" id="panel-favorite" aria-labelledby="tab-favorite" hidden>
-			<div class="empty-box">
-				<span class="empty-icon" aria-hidden="true">
-					<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-				</span>
-				<p class="empty-title">아직 찜한 강의가 없어요</p>
-				<p class="empty-desc">강의 화면에서 ♡ 를 누르면 여기에 모아 드릴게요.</p>
-				<a class="btn btn-sm" href="<%= ctx %>/lecture/list">강의 둘러보기</a>
-			</div>
-		</div>
-
-		<%-- 카드 자리 : 내 학년 인기 강의 --%>
-		<div class="lec-carousel tab-panel" role="tabpanel" id="panel-grade" aria-labelledby="tab-grade" hidden>
+		<%-- 내 학년 인기 강의 (학부모·교사는 전체 인기 강의) --%>
+		<div class="lec-carousel tab-panel" role="tabpanel" id="panel-grade" aria-labelledby="tab-grade">
+<%	if (gradeList.isEmpty()) { %>
 			<div class="empty-box">
 				<span class="empty-icon" aria-hidden="true">
 					<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4 6-.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -268,28 +270,54 @@
 				<p class="empty-desc">내 학년 강의가 등록되면 많이 본 순서로 보여 드릴게요.</p>
 				<a class="btn btn-sm" href="<%= ctx %>/lecture/list<%= pickLevel != null ? "?level=" + pickLevel.name() : "" %>">학년별 강의 보기</a>
 			</div>
+<%	} else { %>
+			<ul class="lec-track js-lec-track" aria-label="<%= gradeTabName %>">
+<%		for (LectureDTO lec : gradeList) {
+			AccessSummaryDTO acc = null; %>
+<%@ include file="/WEB-INF/views/lecture/card.jspf" %>
+<%		} %>
+			</ul>
+<%	} %>
+		</div>
+
+		<%-- 최근 찜한 강의 (favorite) --%>
+		<div class="lec-carousel tab-panel" role="tabpanel" id="panel-favorite" aria-labelledby="tab-favorite" hidden>
+<%	if (favoriteList.isEmpty()) { %>
+			<div class="empty-box">
+				<span class="empty-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+				</span>
+				<p class="empty-title">아직 찜한 강의가 없어요</p>
+				<p class="empty-desc">강의 화면에서 ♡ 를 누르면 여기에 모아 드릴게요.</p>
+				<a class="btn btn-sm" href="<%= ctx %>/lecture/list">강의 둘러보기</a>
+			</div>
+<%	} else { %>
+			<ul class="lec-track js-lec-track" aria-label="찜한 강의">
+<%		for (LectureDTO lec : favoriteList) {
+			AccessSummaryDTO acc = null; %>
+<%@ include file="/WEB-INF/views/lecture/card.jspf" %>
+<%		} %>
+			</ul>
+<%	} %>
+		</div>
+
+		<%-- 전체 인기 강의 (조회수 순) --%>
+		<div class="lec-carousel tab-panel" role="tabpanel" id="panel-popular" aria-labelledby="tab-popular" hidden>
+<%	if (popularList.isEmpty()) { %>
+			<div class="empty-box">
+				<p class="empty-title">아직 등록된 인기 강의가 없어요</p>
+				<a class="btn btn-sm" href="<%= ctx %>/lecture/list">전체 강의 보기</a>
+			</div>
+<%	} else { %>
+			<ul class="lec-track js-lec-track" aria-label="전체 인기 강의">
+<%		for (LectureDTO lec : popularList) {
+			AccessSummaryDTO acc = null; %>
+<%@ include file="/WEB-INF/views/lecture/card.jspf" %>
+<%		} %>
+			</ul>
+<%	} %>
 		</div>
 <% } %>
-
-		<%--
-			강의 카드 모양 (강의 DTO 가 생기면 위 "카드 자리" 의 empty-box 대신 반복문으로 넣는다)
-			<ul class="lec-track js-lec-track">
-				<li class="lec-card lv-ELEM">
-					<a href="/lecture/detail?id=1">
-						<div class="lec-thumb">
-							<span class="lec-subject">수학</span>
-							<strong class="lec-thumb-title">분수의 덧셈</strong>
-							<span class="lec-badge">초등학교 3학년</span>
-						</div>
-						<div class="lec-body">
-							<p class="lec-kicker">많이 보는 인기 강의</p>
-							<p class="lec-title">분수의 덧셈과 뺄셈</p>
-							<p class="lec-meta"><span>EBS</span><span>조회 1,234</span><span>★ 4.5</span></p>
-						</div>
-					</a>
-				</li>
-			</ul>
-		--%>
 	</div>
 </section>
 

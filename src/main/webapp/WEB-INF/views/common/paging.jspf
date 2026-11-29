@@ -1,0 +1,27 @@
+<%@ page pageEncoding="UTF-8" %>
+<%--
+	페이지 번호 (현호작성) - 목록 화면에서 같이 쓴다 (한 번에 5개씩 보여 준다)
+	include 하기 전에 변수 3개를 만든다
+		int pgNow     : 지금 페이지
+		int pgTotal   : 전체 페이지 수
+		String pgUrl  : 페이지 번호만 뒤에 붙이면 되는 주소 (예 : /modo/lecture/list?level=ELEM&page=)
+--%>
+<% if (pgTotal > 1) {
+	int pgEnd = Math.min(pgTotal, Math.max(pgNow + 2, 5));
+	int pgStart = Math.max(1, pgEnd - 4); %>
+<nav class="paging" aria-label="페이지 이동">
+<%	if (pgNow > 1) { %>
+	<a href="<%= pgUrl %><%= pgNow - 1 %>"><span aria-hidden="true">‹</span><span class="sr-only">이전 페이지</span></a>
+<%	} %>
+<%	for (int p = pgStart; p <= pgEnd; p++) {
+		if (p == pgNow) { %>
+	<span aria-current="page"><%= p %><span class="sr-only"> 페이지 (지금 페이지)</span></span>
+<%		} else { %>
+	<a href="<%= pgUrl %><%= p %>"><%= p %><span class="sr-only"> 페이지</span></a>
+<%		}
+	} %>
+<%	if (pgNow < pgTotal) { %>
+	<a href="<%= pgUrl %><%= pgNow + 1 %>"><span aria-hidden="true">›</span><span class="sr-only">다음 페이지</span></a>
+<%	} %>
+</nav>
+<% } %>

@@ -2,12 +2,17 @@ package com.modo.lecture.controller;
 
 import java.io.IOException;
 
+import com.modo.access.service.LectureAccessService;
 import com.modo.category.service.CategoryService;
 import com.modo.common.enums.SchoolLevel;
 import com.modo.common.exception.ModoException;
+import com.modo.favorite.service.FavoriteService;
 import com.modo.lecture.dto.LectureDTO;
 import com.modo.lecture.dto.SearchScope;
 import com.modo.lecture.service.LectureService;
+import com.modo.member.dto.LoginUser;
+import com.modo.review.service.ReviewService;
+import com.modo.tag.service.TagService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -22,6 +27,10 @@ public class LectureController extends HttpServlet {
 
 	private final LectureService lectureService = new LectureService();
 	private final CategoryService categoryService = new CategoryService();
+	private final TagService tagService = new TagService();
+	private final LectureAccessService accessService = new LectureAccessService();
+	private final ReviewService reviewService = new ReviewService();
+	private final FavoriteService favoriteService = new FavoriteService();
 
 	@Override // Get요청 R처리
 	protected void doGet(HttpServletRequest req,
@@ -104,17 +113,44 @@ public class LectureController extends HttpServlet {
 			return;
 		}
 
+		LectureDTO lecture;
 		try {
-			LectureDTO lecture = lectureService.getDetail(lecId);
-
-			req.setAttribute("lecture", lecture);
-			req.setAttribute("pageTitle", lecture.getTitle());
-			req.setAttribute("menu", lecture.getSchoolLevel() == null ? null : lecture.getSchoolLevel().name());
-			forward(req, resp, "lecture/detail");
-
+			lecture = lectureService.getDetail(lecId);
 		} catch (ModoException e) {
 			resp.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
+			return;
 		}
+
+		// 리뷰 정렬 (latest / like) · 리뷰 페이지
+		String reviewSort = "like".equals(req.getParameter("rsort")) ? "like" : "latest";
+		Integer reviewPage = parseInt(req.getParameter("rpage"));
+		if (reviewPage == null || reviewPage < 1) reviewPage = 1;
+
+		LoginUser loginUser = (LoginUser) req.getSession().getAttribute("loginUser");
+		String loginId = (loginUser == null) ? null : loginUser.getMemberId();
+		int reviewCount = reviewService.getCount(lecId);
+
+		req.setAttribute("lecture", lecture);
+		req.setAttribute("tagList", tagService.getByLecture(lecId));
+		req.setAttribute("accessSummary", accessService.getSummary(lecId));
+		req.setAttribute("accessList", accessService.getByLecture(lecId));
+
+		req.setAttribute("reviewList", reviewService.getByLecture(lecId, loginId, reviewSort, reviewPage));
+		req.setAttribute("reviewCount", reviewCount);
+		req.setAttribute("reviewPage", reviewPage);
+		req.setAttribute("reviewTotalPage", ReviewService.getTotalPage(reviewCount));
+		req.setAttribute("reviewSort", reviewSort);
+
+		// 로그인했으면 내 리뷰(있으면 수정 폼) · 찜 여부 · 찜 폴더
+		if (loginId != null) {
+			req.setAttribute("myReview", reviewService.getMine(lecId, loginId));
+			req.setAttribute("favorite", favoriteService.isFavorite(loginId, lecId));
+			req.setAttribute("folderList", favoriteService.getFolders(loginId));
+		}
+
+		req.setAttribute("pageTitle", lecture.getTitle());
+		req.setAttribute("menu", lecture.getSchoolLevel() == null ? null : lecture.getSchoolLevel().name());
+		forward(req, resp, "lecture/detail");
 	}
 
 

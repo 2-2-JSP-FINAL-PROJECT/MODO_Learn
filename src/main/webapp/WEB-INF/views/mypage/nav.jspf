@@ -1,0 +1,14 @@
+<%@ page pageEncoding="UTF-8" %>
+<%--
+	마이페이지 왼쪽 메뉴 (현호작성)
+	include 하기 전에 변수 1개를 만든다 :  String myMenu  (favorite / review / suggest / a11y)
+--%>
+<nav class="my-nav" aria-label="마이페이지 메뉴">
+	<h2>마이페이지</h2>
+	<ul>
+		<li><a href="<%= ctx %>/mypage/favorite/list"<%= "favorite".equals(myMenu) ? " aria-current=\"page\"" : "" %>>찜한 강의</a></li>
+		<li><a href="<%= ctx %>/mypage/review/list"<%= "review".equals(myMenu) ? " aria-current=\"page\"" : "" %>>내 리뷰</a></li>
+		<li><a href="<%= ctx %>/suggest/list"<%= "suggest".equals(myMenu) ? " aria-current=\"page\"" : "" %>>내 강의 추천</a></li>
+		<li><a href="<%= ctx %>/mypage/a11y"<%= "a11y".equals(myMenu) ? " aria-current=\"page\"" : "" %>>접근성 설정</a></li>
+	</ul>
+</nav>
