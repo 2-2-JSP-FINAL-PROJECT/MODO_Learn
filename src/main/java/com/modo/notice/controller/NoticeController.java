@@ -31,6 +31,7 @@ public class NoticeController extends HttpServlet {
 		if (path == null) path = "/";
 
 		switch (path) {
+		case "/":        // /notice 로만 들어와도 목록으로 (헤더 메뉴 링크)
 		case "/list":    // 목록
 			list(req, resp);
 			break;

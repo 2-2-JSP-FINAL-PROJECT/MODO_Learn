@@ -30,7 +30,6 @@ import jakarta.servlet.http.HttpSession;
 public class QnaController extends HttpServlet {
 
 	private final QnaService qnaService = new QnaService();
-
 	@Override //Get요청 Read처리
 	protected void doGet(HttpServletRequest req,
 			HttpServletResponse resp) throws ServletException, IOException {
@@ -40,6 +39,7 @@ public class QnaController extends HttpServlet {
 		if (path == null) path = "/";
 
 		switch (path) {
+		case "/":        // /qna 로만 들어와도 목록으로 (헤더 메뉴 링크)
 		case "/list":    // 목록
 			list(req, resp);
 			break;
