@@ -9,6 +9,7 @@ import com.modo.common.util.DBUtil;
 import com.modo.member.dto.LoginUser;
 import com.modo.qna.dao.QnaDAO;
 import com.modo.qna.dto.AnswerDTO;
+import com.modo.qna.dto.QnaSearchField;
 import com.modo.qna.dto.QuestionDTO;
 import com.modo.qna.dto.QuestionStatus;
 import com.modo.qna.dto.QuestionType;
@@ -23,6 +24,7 @@ public class QnaService {
 
 	private static final int TITLE_MAX = 200;      // title   VARCHAR(200) : 글자 수
 	private static final int CONTENT_MAX = 4000;   // content VARCHAR(4000) : 글자 수
+	private static final int KEYWORD_MAX = 50;     // 검색어 : 화면 input maxlength와 같게
 
 	// ===== 조회 =====
 
@@ -32,6 +34,21 @@ public class QnaService {
 			return qnaDAO.findList(conn);
 		} catch (SQLException e) {
 			throw new ModoException("질문 목록 조회 중 오류가 발생했습니다.", e);
+		}
+	}
+
+	// 질문 목록 + 검색 (type이 null이면 전체 구분, keyword가 null이면 검색 안 함)
+	// keyword는 Controller에서 trim -> 빈 값이면 null
+	public List<QuestionDTO> getList(QuestionType type, QnaSearchField field, String keyword) {
+		checkKeyword(keyword);
+		if (field == null) {
+			field = QnaSearchField.TITLE_CONTENT;   // 검색 대상이 없으면 기본값
+		}
+
+		try (Connection conn = DBUtil.getConnection()) {
+			return qnaDAO.findList(conn, type, field, keyword);
+		} catch (SQLException e) {
+			throw new ModoException("질문 검색 중 오류가 발생했습니다.", e);
 		}
 	}
 
@@ -228,6 +245,13 @@ public class QnaService {
 	private void checkAdmin(LoginUser loginUser, String message) {
 		if (loginUser == null || !loginUser.isAdmin()) {
 			throw new ModoException(message);
+		}
+	}
+
+	// 검색어 길이 검사 (화면은 maxlength로 막지만, 주소창에 직접 쓴 긴 값은 여기서 막음)
+	private void checkKeyword(String keyword) {
+		if (keyword != null && keyword.length() > KEYWORD_MAX) {
+			throw new ModoException("검색어는 " + KEYWORD_MAX + "자까지 입력할 수 있습니다.");
 		}
 	}
 

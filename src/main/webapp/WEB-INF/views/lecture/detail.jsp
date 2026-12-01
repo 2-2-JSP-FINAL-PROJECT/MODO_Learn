@@ -304,7 +304,19 @@
 <% } %>
 				<a class="btn btn-sm" href="#review">리뷰 보러 가기</a>
 			</div>
+			<%-- 강의 신고 (성환 추가) : 버튼을 누르면 신고 화면(/report/write)으로 이동, 로그인 확인은 Controller가 함 --%>
+			<div class="ld-box">
+				<h2>강의 신고</h2>
+<% if ("ok".equals(request.getParameter("report"))) { %>   <%-- 신고 성공 후 돌아왔을 때 (?report=ok) --%>
+				<p class="flash flash-ok" role="status">신고가 접수됐어요. 확인한 뒤 조치할게요.</p>
+<% } %>
+				<p>영상이 안 나오거나 링크가 깨졌나요?</p>
+				<a class="btn" href="<%= ctx %>/report/write?lecId=<%= lec.getLecId() %>">
+					<span aria-hidden="true">🚨</span> 신고하기
+				</a>
+			</div>
 		</aside>
+		
 	</div>
 </div>
 

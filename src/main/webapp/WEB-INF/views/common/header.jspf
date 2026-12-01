@@ -173,7 +173,7 @@
 <% } else { %>
 				<span class="user-hello"><strong><%= h(loginUser.getName()) %></strong>님</span>
 <%	if (loginUser.isAdmin()) { %>
-				<a class="user-link" href="<%= ctx %>/admin">관리자 페이지</a>
+				<a class="user-link" href="<%= ctx %>/admin/lecture/list">관리자 페이지</a>
 <%	} else { %>
 				<a class="user-link" href="<%= ctx %>/mypage/favorite/list">마이페이지</a>
 <%	} %>

@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import com.modo.common.exception.ModoException;
 import com.modo.member.dto.LoginUser;
+import com.modo.qna.dto.QnaSearchField;
 import com.modo.qna.dto.QuestionDTO;
 import com.modo.qna.dto.QuestionType;
 import com.modo.qna.service.QnaService;
@@ -18,6 +19,7 @@ import jakarta.servlet.http.HttpSession;
 // 성환작성
 // Q&A 주소를 전부 받는 Controller
 //  GET  /qna/list                 목록
+//  GET  /qna/list?type=STUDY&field=TITLE&keyword=분수   검색 (type·field·keyword 모두 선택)
 //  GET  /qna/detail?qId=3         상세 (조회수 +1)
 //  GET  /qna/write                질문 작성 화면          (로그인 필요)
 //  GET  /qna/edit?qId=3           질문 수정 화면          (로그인 필요, write.jsp 재사용)
@@ -28,9 +30,8 @@ import jakarta.servlet.http.HttpSession;
 //  POST /qna/answer/delete        관리자 답변 삭제
 @WebServlet("/qna/*")  // qna 시작 경로 다 받은 다음 -> switch로 분기처리
 public class QnaController extends HttpServlet {
-
+	
 	private final QnaService qnaService = new QnaService();
-
 	@Override //Get요청 Read처리
 	protected void doGet(HttpServletRequest req,
 			HttpServletResponse resp) throws ServletException, IOException {
@@ -40,6 +41,7 @@ public class QnaController extends HttpServlet {
 		if (path == null) path = "/";
 
 		switch (path) {
+		case "/":        // /qna 로만 들어와도 목록으로 (헤더 메뉴 링크)
 		case "/list":    // 목록
 			list(req, resp);
 			break;
@@ -94,14 +96,26 @@ public class QnaController extends HttpServlet {
 	}
 
 
-	// 질문 목록
+	// 질문 목록 + 검색
+	// (파라미터 이름에 q, scope 는 쓰지 않음 -> header.jspf 통합검색창이 그 이름을 읽음)
 	private void list(HttpServletRequest req,
 			HttpServletResponse resp) throws ServletException, IOException {
+
+		QuestionType type = parseSearchType(req.getParameter("type"));       // 없거나 이상하면 null = 전체
+		QnaSearchField field = parseSearchField(req.getParameter("field"));  // 이상하면 TITLE_CONTENT
+		String keyword = trim(req.getParameter("keyword"));                  // 빈 값이면 null = 검색 안 함
+
 		try {
-			req.setAttribute("questionList", qnaService.getList());
+			req.setAttribute("questionList", qnaService.getList(type, field, keyword));
 		} catch (ModoException e) {
 			req.setAttribute("error", e.getMessage());
 		}
+
+		// 검색 조건을 다시 담아서 화면 입력칸에 그대로 보여 줌
+		req.setAttribute("type", type);
+		req.setAttribute("field", field);
+		req.setAttribute("keyword", keyword);
+
 		forward(req, resp, "qna/list");
 	}
 
@@ -281,6 +295,28 @@ public class QnaController extends HttpServlet {
 			return QuestionType.valueOf(value);
 		} catch (IllegalArgumentException e) {
 			throw new ModoException("질문 구분을 선택해주세요.");
+		}
+	}
+
+	// 검색용 질문 구분 -> ENUM (없거나 이상한 값이면 null = 전체, 오류로 막지 않음)
+	private QuestionType parseSearchType(String value) {
+		value = trim(value);
+		if (value == null) return null;
+		try {
+			return QuestionType.valueOf(value);
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	// 검색 대상 -> ENUM (없거나 이상한 값이면 기본값 TITLE_CONTENT)
+	private QnaSearchField parseSearchField(String value) {
+		value = trim(value);
+		if (value == null) return QnaSearchField.TITLE_CONTENT;
+		try {
+			return QnaSearchField.valueOf(value);
+		} catch (IllegalArgumentException e) {
+			return QnaSearchField.TITLE_CONTENT;
 		}
 	}
 

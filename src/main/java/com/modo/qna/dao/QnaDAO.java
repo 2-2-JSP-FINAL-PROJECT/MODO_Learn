@@ -13,6 +13,7 @@ import java.util.List;
 import com.modo.common.enums.SchoolLevel;
 import com.modo.common.enums.YnType;
 import com.modo.qna.dto.AnswerDTO;
+import com.modo.qna.dto.QnaSearchField;
 import com.modo.qna.dto.QuestionDTO;
 import com.modo.qna.dto.QuestionStatus;
 import com.modo.qna.dto.QuestionType;
@@ -31,15 +32,60 @@ public class QnaDAO {
 
 	// 질문 목록 (question_summary 뷰 : 삭제 안 된 질문 + 작성자 이름 + 학년·과목 + 답변 수)
 	public List<QuestionDTO> findList(Connection conn) throws SQLException {
+		return findList(conn, null, null, null);   // 조건 없이 = 전체 목록
+	}
 
-		String sql = "SELECT * FROM question_summary ORDER BY q_id DESC";
+	// 질문 목록 + 검색
+	//  type    : null이면 전체 구분
+	//  keyword : null이면 검색 안 함 (Service가 trim·길이 검사를 끝낸 값)
+	//  field   : 검색 대상 -> 사용자 글자를 SQL에 붙이지 않고, enum 값에 맞는 "정해진 SQL 조각"만 붙임
+	public List<QuestionDTO> findList(Connection conn, QuestionType type,
+			QnaSearchField field, String keyword) throws SQLException {
+
+		StringBuilder sql = new StringBuilder("SELECT * FROM question_summary WHERE 1 = 1");
+		List<String> params = new ArrayList<>();   // ? 자리에 순서대로 넣을 값
+
+		if (type != null) {
+			sql.append(" AND q_type = ?");
+			params.add(type.name());
+		}
+
+		if (keyword != null) {
+			switch (field) {
+			case TITLE:
+				sql.append(" AND title LIKE CONCAT('%', ?, '%')");
+				params.add(keyword);
+				break;
+			case CONTENT:
+				sql.append(" AND content LIKE CONCAT('%', ?, '%')");
+				params.add(keyword);
+				break;
+			case WRITER:
+				sql.append(" AND writer_name LIKE CONCAT('%', ?, '%')");
+				params.add(keyword);
+				break;
+			case TITLE_CONTENT:
+			default:
+				// ? 가 2개라서 같은 검색어를 두 번 넣음
+				sql.append(" AND (title LIKE CONCAT('%', ?, '%') OR content LIKE CONCAT('%', ?, '%'))");
+				params.add(keyword);
+				params.add(keyword);
+				break;
+			}
+		}
+
+		sql.append(" ORDER BY q_id DESC");
 
 		List<QuestionDTO> list = new ArrayList<>();
 
-		try (PreparedStatement ps = conn.prepareStatement(sql);
-				ResultSet rs = ps.executeQuery()) {
-			while (rs.next()) {
-				list.add(questionDtoMapper(rs));
+		try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+			for (int i = 0; i < params.size(); i++) {
+				ps.setString(i + 1, params.get(i));   // ? 번호는 1부터
+			}
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					list.add(questionDtoMapper(rs));
+				}
 			}
 		}
 		return list;
