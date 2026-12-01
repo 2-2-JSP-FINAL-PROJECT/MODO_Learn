@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"
-	import="java.util.List, com.modo.qna.dto.QuestionDTO, com.modo.qna.dto.AnswerDTO, com.modo.qna.dto.QuestionStatus" %>
+	import="java.util.List, com.modo.qna.dto.QuestionDTO, com.modo.qna.dto.AnswerDTO, com.modo.qna.dto.QuestionStatus, com.modo.qna.dto.QuestionType" %>
 <%--
 	Q&A 상세 (성환작성) - /qna/detail?qId= (QnaController)
 	컨트롤러가 넘기는 값 : question, answerList, isWriter, isAdmin, error
@@ -28,7 +28,8 @@
 	<article class="board-article">
 		<%-- 구분 · 상태 (enum -> getLabel()로 한글) --%>
 		<div class="board-badges">
-			<span class="badge"><%= question.getQuestionType().getLabel() %></span>
+			<%-- 구분 색 : 학습 질문 = 보라(badge-acc), 이용 문의 = 주황(badge-human) (목록과 같게) --%>
+			<span class="badge<%= question.getQuestionType() == QuestionType.STUDY ? " badge-acc" : " badge-human" %>"><%= question.getQuestionType().getLabel() %></span>
 			<span class="badge<%= question.getQuestionStatus() == QuestionStatus.ANSWERED ? " badge-own" : "" %>"><%= question.getQuestionStatus().getLabel() %></span>
 <%	if (question.getSchoolLevel() != null) { %>
 			<%-- 학년 · 과목 : 이용 문의(SITE)는 분류가 없어서 null -> 있을 때만 보여 줌 --%>
@@ -51,57 +52,63 @@
 
 		<div class="board-content"><%= h(question.getContent()) %></div>
 
+<%	if (isWriter || isAdmin) { %>   <%-- 버튼이 하나도 없으면 빈 줄도 만들지 않음 --%>
+		<%-- 수정·삭제 : 카드 오른쪽 아래에 가로로 --%>
 		<div class="board-actions">
-<%	if (isWriter && question.getQuestionStatus() == QuestionStatus.WAIT) { %>
+<%		if (isWriter && question.getQuestionStatus() == QuestionStatus.WAIT) { %>
 			<a class="btn btn-sm" href="<%= ctx %>/qna/edit?qId=<%= question.getQuestionId() %>">수정</a>
-<%	} %>
-<%	if (isWriter || isAdmin) { %>
+<%		} %>
+<%		if (isWriter || isAdmin) { %>
 			<form action="<%= ctx %>/qna/delete" method="post" onsubmit="return confirm('정말 삭제할까요?');">
 				<input type="hidden" name="qId" value="<%= question.getQuestionId() %>">
 				<button type="submit" class="btn btn-sm btn-danger">삭제</button>
 			</form>
-<%	} %>
+<%		} %>
 		</div>
+<%	} %>
 	</article>
 
-	<h2 class="board-section-title">답변 <small><%= answerList == null ? 0 : answerList.size() %></small></h2>
+	<%-- 답변 영역 --%>
+	<section class="answer-section" aria-labelledby="answer-title">
+		<h2 id="answer-title" class="board-section-title">답변 <small><%= answerList == null ? 0 : answerList.size() %></small></h2>
 <%	if (answerList != null) {
 		for (AnswerDTO a : answerList) { %>
-	<div class="answer-item">
-		<div class="answer-head">
-			<p class="board-meta">
-				<span><strong><%= h(a.getWriterName()) %></strong></span>
-				<span><%= a.getRegDate().toLocalDate() %></span>
-			</p>
+		<div class="answer-item">
+			<div class="answer-head">
+				<p class="board-meta">
+					<span><span class="badge badge-own">답변</span> <strong><%= h(a.getWriterName()) %></strong></span>
+					<span><%= a.getRegDate().toLocalDate() %></span>
+				</p>
 <%			if (isAdmin) { %>
-			<%-- 답변 삭제 : 관리자만 (POST /qna/answer/delete, 넘길 값 aId) --%>
-			<form action="<%= ctx %>/qna/answer/delete" method="post" onsubmit="return confirm('이 답변을 삭제할까요?');">
-				<input type="hidden" name="aId" value="<%= a.getAnswerId() %>">
-				<button type="submit" class="link-btn danger">답변 삭제</button>
-			</form>
+				<%-- 답변 삭제 : 관리자만 (POST /qna/answer/delete, 넘길 값 aId) --%>
+				<form action="<%= ctx %>/qna/answer/delete" method="post" onsubmit="return confirm('이 답변을 삭제할까요?');">
+					<input type="hidden" name="aId" value="<%= a.getAnswerId() %>">
+					<button type="submit" class="link-btn danger">답변 삭제</button>
+				</form>
 <%			} %>
+			</div>
+			<div class="board-content"><%= h(a.getContent()) %></div>
 		</div>
-		<div class="board-content"><%= h(a.getContent()) %></div>
-	</div>
 <%		}
 	}
 	if (answerList == null || answerList.isEmpty()) { %>
-	<p class="board-empty">아직 답변이 없어요. 운영자가 확인하고 답변해 드릴게요.</p>
+		<p class="answer-empty">아직 답변이 없어요. 운영자가 확인하고 답변해 드릴게요.</p>
 <%	} %>
 
 <%	if (isAdmin) { %>
-	<%-- 답변 작성 : 관리자만 (POST /qna/answer/write, 넘길 값 qId, content) --%>
-	<form class="panel answer-form" action="<%= ctx %>/qna/answer/write" method="post">
-		<input type="hidden" name="qId" value="<%= question.getQuestionId() %>">
-		<div class="form-field">
-			<label for="answer-content">답변 작성</label>
-			<textarea id="answer-content" name="content" rows="6" maxlength="4000" required placeholder="답변 내용을 입력하세요."></textarea>
-		</div>
-		<div class="form-actions">
-			<button type="submit" class="btn btn-primary">답변 등록</button>
-		</div>
-	</form>
+		<%-- 답변 작성 : 관리자만 (POST /qna/answer/write, 넘길 값 qId, content) --%>
+		<form class="panel answer-form" action="<%= ctx %>/qna/answer/write" method="post">
+			<input type="hidden" name="qId" value="<%= question.getQuestionId() %>">
+			<div class="form-field">
+				<label for="answer-content">답변 작성</label>
+				<textarea id="answer-content" name="content" rows="6" maxlength="4000" required placeholder="답변 내용을 입력하세요."></textarea>
+			</div>
+			<div class="form-actions">
+				<button type="submit" class="btn btn-primary">답변 등록</button>
+			</div>
+		</form>
 <%	} %>
+	</section>
 <% } %>
 
 	<div class="board-bottom">

@@ -11,6 +11,7 @@ import java.util.List;
 
 import com.modo.common.enums.YnType;
 import com.modo.notice.dto.NoticeDTO;
+import com.modo.notice.dto.NoticeSearchField;
 import com.modo.notice.dto.NoticeType;
 
 // 성환작성
@@ -21,18 +22,50 @@ public class NoticeDAO {
 	// noticeType이 null이면 전체, 아니면 그 구분만
 	// 고정글(PIN_YN = 'Y') 먼저, 그다음 최신순 ('Y' > 'N' 이라 DESC면 Y가 위로)
 	public List<NoticeDTO> findList(Connection conn, NoticeType noticeType) throws SQLException {
+		return findList(conn, noticeType, null, null);   // 검색 없이 (관리자 목록도 이걸 씀)
+	}
 
-		String sql = "SELECT * FROM notice WHERE del_yn = 'N'";
+	// 공지 목록 + 검색
+	//  keyword : null이면 검색 안 함 (Service가 trim·길이 검사를 끝낸 값)
+	//  field   : 검색 대상 -> 사용자 글자를 SQL에 붙이지 않고, enum 값에 맞는 "정해진 SQL 조각"만 붙임
+	public List<NoticeDTO> findList(Connection conn, NoticeType noticeType,
+			NoticeSearchField field, String keyword) throws SQLException {
+
+		StringBuilder sql = new StringBuilder("SELECT * FROM notice WHERE del_yn = 'N'");
+		List<String> params = new ArrayList<>();   // ? 자리에 순서대로 넣을 값
+
 		if (noticeType != null) {
-			sql += " AND n_type = ?";
+			sql.append(" AND n_type = ?");
+			params.add(noticeType.name());   // ENUM -> 문자열
 		}
-		sql += " ORDER BY pin_yn DESC, notice_id DESC";
+
+		if (keyword != null) {
+			switch (field) {
+			case TITLE:
+				sql.append(" AND title LIKE CONCAT('%', ?, '%')");
+				params.add(keyword);
+				break;
+			case CONTENT:
+				sql.append(" AND content LIKE CONCAT('%', ?, '%')");
+				params.add(keyword);
+				break;
+			case TITLE_CONTENT:
+			default:
+				// ? 가 2개라서 같은 검색어를 두 번 넣음
+				sql.append(" AND (title LIKE CONCAT('%', ?, '%') OR content LIKE CONCAT('%', ?, '%'))");
+				params.add(keyword);
+				params.add(keyword);
+				break;
+			}
+		}
+
+		sql.append(" ORDER BY pin_yn DESC, notice_id DESC");
 
 		List<NoticeDTO> list = new ArrayList<>();
 
-		try (PreparedStatement ps = conn.prepareStatement(sql)) {
-			if (noticeType != null) {
-				ps.setString(1, noticeType.name());   // ENUM -> 문자열
+		try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+			for (int i = 0; i < params.size(); i++) {
+				ps.setString(i + 1, params.get(i));   // ? 번호는 1부터
 			}
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {

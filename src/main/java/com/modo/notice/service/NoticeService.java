@@ -9,6 +9,7 @@ import com.modo.common.util.DBUtil;
 import com.modo.member.dto.LoginUser;
 import com.modo.notice.dao.NoticeDAO;
 import com.modo.notice.dto.NoticeDTO;
+import com.modo.notice.dto.NoticeSearchField;
 import com.modo.notice.dto.NoticeType;
 
 // 성환작성
@@ -19,15 +20,33 @@ public class NoticeService {
 
 	private static final int TITLE_MAX = 200;      // title   VARCHAR(200) : 글자 수
 	private static final int CONTENT_MAX = 4000;   // content VARCHAR(4000) : 글자 수
+	private static final int KEYWORD_MAX = 50;     // 검색어 : 화면 input maxlength와 같게
 
 	// ===== 사용자 =====
 
-	// 공지 목록 (noticeType이 null이면 전체)
+	// 공지 목록 (noticeType이 null이면 전체) - 관리자 공지 목록도 이걸 씀
 	public List<NoticeDTO> getList(NoticeType noticeType) {
 		try (Connection conn = DBUtil.getConnection()) {
 			return noticeDAO.findList(conn, noticeType);
 		} catch (SQLException e) {
 			throw new ModoException("공지 목록 조회 중 오류가 발생했습니다.", e);
+		}
+	}
+
+	// 공지 목록 + 검색 (keyword가 null이면 검색 안 함)
+	// keyword는 Controller에서 trim -> 빈 값이면 null
+	public List<NoticeDTO> getList(NoticeType noticeType, NoticeSearchField field, String keyword) {
+		if (keyword != null && keyword.length() > KEYWORD_MAX) {
+			throw new ModoException("검색어는 " + KEYWORD_MAX + "자까지 입력할 수 있습니다.");
+		}
+		if (field == null) {
+			field = NoticeSearchField.TITLE_CONTENT;   // 검색 대상이 없으면 기본값
+		}
+
+		try (Connection conn = DBUtil.getConnection()) {
+			return noticeDAO.findList(conn, noticeType, field, keyword);
+		} catch (SQLException e) {
+			throw new ModoException("공지 검색 중 오류가 발생했습니다.", e);
 		}
 	}
 
