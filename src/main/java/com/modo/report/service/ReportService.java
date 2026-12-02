@@ -55,10 +55,15 @@ public class ReportService {
 
 	// 신고 목록 (status가 null이면 전체)
 	public List<ReportDTO> getList(LoginUser loginUser, ReportStatus status) {
+		return getList(loginUser, status, null);   //현호작성 : 사유 조건 없는 목록은 아래 메서드로
+	}
+
+	// 신고 목록 (status·reasonType 이 null 이면 그 조건은 전체)  //현호작성
+	public List<ReportDTO> getList(LoginUser loginUser, ReportStatus status, ReasonType reasonType) {
 		checkAdmin(loginUser);
 
 		try (Connection conn = DBUtil.getConnection()) {
-			return reportDAO.findList(conn, status);
+			return reportDAO.findList(conn, status, reasonType);
 		} catch (SQLException e) {
 			throw new ModoException("신고 목록 조회 중 오류가 발생했습니다.", e);
 		}

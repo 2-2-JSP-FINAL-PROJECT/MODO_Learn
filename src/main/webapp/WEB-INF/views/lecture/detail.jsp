@@ -89,7 +89,7 @@
 			<li><a href="<%= ctx %>/lecture/list?level=<%= lec.getSchoolLevel().name() %>&amp;grade=<%= lec.getGrade() %>"><%= lec.getGrade() %>학년</a></li>
 <%	} %>
 <% } else { %>
-			<li><a href="<%= ctx %>/lecture/list">전체 강의</a></li>
+			<li><a href="<%= ctx %>/lecture/list?level=COMMON">공통 강의</a></li>
 <% } %>
 <% if (lec.getSubjectName() != null) { %>
 			<li><a href="<%= ctx %>/lecture/list?subject=<%= enc(lec.getSubjectName()) %>"><%= h(lec.getSubjectName()) %></a></li>
@@ -179,7 +179,7 @@
 					<h2 id="ld-review-title">리뷰 <%= reviewCount %>개</h2>
 					<ul class="sort-links" aria-label="리뷰 정렬">
 						<li><a href="<%= detailUrl %>&amp;rsort=latest#review"<%= "latest".equals(reviewSort) ? " aria-current=\"true\"" : "" %>>최신순</a></li>
-						<li><a href="<%= detailUrl %>&amp;rsort=like#review"<%= "like".equals(reviewSort) ? " aria-current=\"true\"" : "" %>>도움돼요순</a></li>
+						<li><a href="<%= detailUrl %>&amp;rsort=like#review"<%= "like".equals(reviewSort) ? " aria-current=\"true\"" : "" %>>좋아요순</a></li>
 					</ul>
 				</div>
 
@@ -219,6 +219,8 @@
 <% if (reviewList.isEmpty()) { %>
 				<p class="rv-login">아직 리뷰가 없어요. 첫 리뷰를 남겨 주세요!</p>
 <% } else { %>
+<%	// 좋아요 엄지 아이콘 (글자 대신 아이콘 + 개수, 스크린리더는 sr-only "좋아요" 를 읽음)
+	String thumb = "<svg class=\"rv-thumb\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M7 10v12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path class=\"rv-thumb-hand\" d=\"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>"; %>
 				<ul class="rv-list">
 <%	for (ReviewDTO rv : reviewList) {
 		boolean mine = loginUser != null && loginUser.getMemberId().equals(rv.getMemberId()); %>
@@ -234,10 +236,10 @@
 							<form action="<%= ctx %>/mypage/review/like" method="post">
 								<input type="hidden" name="reviewId" value="<%= rv.getReviewId() %>">
 								<input type="hidden" name="lecId" value="<%= lec.getLecId() %>">
-								<button type="submit" class="rv-like" aria-pressed="<%= rv.isLiked() %>">도움돼요 <%= rv.getLikeCount() %></button>
+								<button type="submit" class="rv-like" aria-pressed="<%= rv.isLiked() %>" title="좋아요"><%= thumb %><span class="sr-only">좋아요</span> <%= rv.getLikeCount() %></button>
 							</form>
 <%		} else { %>
-							<span class="rv-like">도움돼요 <%= rv.getLikeCount() %></span>
+							<span class="rv-like" title="좋아요"><%= thumb %><span class="sr-only">좋아요</span> <%= rv.getLikeCount() %></span>
 <%		} %>
 <%		if (mine || (loginUser != null && loginUser.isAdmin())) { %>
 							<form action="<%= ctx %>/mypage/review/delete" method="post" onsubmit="return confirm('리뷰를 삭제할까요?');">

@@ -9,7 +9,7 @@
 			... 본문 ...
 		<%@ include file="/WEB-INF/views/common/footer.jspf" %>
 
-	menu 값 : ELEM | MIDDLE | HIGH | own | quiz | suggest | qna | notice | custom
+	menu 값 : ELEM | MIDDLE | HIGH | COMMON | own | quiz | suggest | qna | notice | custom
 	여기서 만든 변수 ctx, loginUser, a11y 와 메서드 h() 는 본문 JSP 와 footer 에서도 쓸 수 있다
 	(같은 이름의 변수·메서드를 본문 JSP 에서 또 만들면 안 된다)
 	JSP 안의 자바는 Java 11 문법까지만 쓴다 (Tomcat JSP 컴파일러 기준)
@@ -113,7 +113,7 @@
 		<div class="inner">
 			<p class="top-notice">
 				<span class="top-badge">SDG4</span>
-				돈이 없어도, 누구나 좋은 수업을 · 흩어진 무료 강의를 한곳에서
+				누구나 좋은 수업을 · 흩어진 무료 강의를 한곳에서
 			</p>
 			<ul class="top-util">
 				<li>
@@ -126,6 +126,15 @@
 						<span aria-hidden="true">◐</span> 고대비
 					</button>
 				</li>
+<%-- 읽어주기 : 접근성 설정에서 "읽어주기 버튼 보이기"를 켠 회원만 (common.js 7번 / 고른 글자 또는 화면 본문을 읽음) --%>
+<% if (a11y != null && a11y.getTtsYn() == com.modo.common.enums.YnType.Y) { %>
+				<li>
+					<button type="button" class="js-tts" aria-pressed="false" data-rate="<%= a11y.getTtsRate() %>"
+						title="고른 글자가 있으면 그 부분만, 없으면 이 화면 본문을 읽어요 (다시 누르거나 Esc 로 멈춤)">
+						<span aria-hidden="true">🔊</span> <span class="js-tts-label">읽어주기</span>
+					</button>
+				</li>
+<% } %>
 				<li><a href="<%= ctx %>/mypage/a11y">접근성 설정</a></li>
 				<li><a href="<%= ctx %>/notice">공지사항</a></li>
 				<li><a href="<%= ctx %>/qna">Q&amp;A</a></li>
@@ -144,7 +153,7 @@
 						<path d="M16 10.5c2.6-1.2 5.3-1.2 8 0v12c-2.7-1.2-5.4-1.2-8 0z" fill="#fff" opacity=".75"/>
 					</svg>
 				</span>
-				<span class="logo-text">모두의 강의실<small>초·중·고 무료 강의 큐레이션</small></span>
+				<span class="logo-text">모두의 강의실</span>
 			</a>
 
 			<%-- 강의 검색 : 전체(강의명 + 태그) / 강의명 / 태그 -> 강의 목록 화면 --%>
@@ -173,7 +182,7 @@
 <% } else { %>
 				<span class="user-hello"><strong><%= h(loginUser.getName()) %></strong>님</span>
 <%	if (loginUser.isAdmin()) { %>
-				<a class="user-link" href="<%= ctx %>/admin/lecture/list">관리자 페이지</a>
+				<a class="user-link" href="<%= ctx %>/admin">관리자 페이지</a>
 <%	} else { %>
 				<a class="user-link" href="<%= ctx %>/mypage/favorite/list">마이페이지</a>
 <%	} %>
@@ -208,6 +217,7 @@
 					</div>
 				</li>
 <% } %>
+				<li><a href="<%= ctx %>/lecture/list?level=COMMON"<%= on(menu, "COMMON") %>>공통</a></li>
 				<li><a href="<%= ctx %>/lecture/own"<%= on(menu, "own") %>>자체제작 강의</a></li>
 				<li><a href="<%= ctx %>/quiz"<%= on(menu, "quiz") %>>퀴즈</a></li>
 				<li><a href="<%= ctx %>/suggest"<%= on(menu, "suggest") %>>강의 추천</a></li>
@@ -256,6 +266,7 @@
 				<div class="all-menu-col">
 					<h2>함께 배우기</h2>
 					<ul>
+						<li><a href="<%= ctx %>/lecture/list?level=COMMON">공통 강의</a></li>
 						<li><a href="<%= ctx %>/lecture/own">자체제작 강의</a></li>
 						<li><a href="<%= ctx %>/lecture/access">자막·수어 강의</a></li>
 						<li><a href="<%= ctx %>/quiz">퀴즈</a></li>

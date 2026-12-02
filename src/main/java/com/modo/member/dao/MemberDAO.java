@@ -6,6 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.modo.common.enums.SchoolLevel;
 import com.modo.common.enums.YnType;
@@ -74,6 +76,90 @@ public class MemberDAO {
 
 			}
 		}
+	}
+
+	// ===== 관리자 회원 관리 (현호작성) =====
+
+	// 관리자 회원 목록 (탈퇴 회원 제외 / 검색어 = 아이디·이름·이메일, status가 null이면 전체)
+	public List<MemberDTO> findAdminList(Connection conn, String keyword, MemberStatus status,
+			int offset, int size) throws SQLException {	//현호작성
+
+		String sql = "SELECT * FROM MEMBER" + adminWhere(keyword, status)
+				+ " ORDER BY REG_DATE DESC, MEMBER_ID LIMIT ? OFFSET ?";
+		List<MemberDTO> list = new ArrayList<>();
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			int idx = setAdminWhere(ps, keyword, status);
+			ps.setInt(idx++, size);
+			ps.setInt(idx, offset);
+
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					list.add(memberDtoMapper(rs));
+				}
+			}
+		}
+		return list;
+	}
+
+	// 관리자 회원 수 (목록과 같은 조건)
+	public int countAdmin(Connection conn, String keyword, MemberStatus status) throws SQLException {	//현호작성
+
+		String sql = "SELECT COUNT(*) FROM MEMBER" + adminWhere(keyword, status);
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			setAdminWhere(ps, keyword, status);
+			try (ResultSet rs = ps.executeQuery()) {
+				rs.next();
+				return rs.getInt(1);
+			}
+		}
+	}
+
+	// 이용 제한·해제 (일반 회원만 바꿀 수 있음 -> 관리자 계정이면 0 반환)
+	public int updateStatus(Connection conn, String memberId, MemberStatus status) throws SQLException {	//현호작성
+
+		String sql = "UPDATE MEMBER SET MEMBER_STATUS = ?"
+				+ " WHERE MEMBER_ID = ? AND MEMBER_ROLE = 'USER' AND DEL_YN = 'N'";
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setString(1, status.name());
+			ps.setString(2, memberId);
+			return ps.executeUpdate();
+		}
+	}
+
+	// 오늘 가입한 회원 수 (관리자 대시보드)
+	public int countToday(Connection conn) throws SQLException {	//현호작성
+
+		String sql = "SELECT COUNT(*) FROM MEMBER WHERE DEL_YN = 'N' AND REG_DATE >= CURDATE()";
+
+		try (PreparedStatement ps = conn.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
+			rs.next();
+			return rs.getInt(1);
+		}
+	}
+
+	// 관리자 목록·개수 공통 WHERE
+	private String adminWhere(String keyword, MemberStatus status) {	//현호작성
+		String where = " WHERE DEL_YN = 'N'";
+		if (keyword != null) where += " AND (MEMBER_ID LIKE ? OR MEMBER_NAME LIKE ? OR EMAIL LIKE ?)";
+		if (status != null) where += " AND MEMBER_STATUS = ?";
+		return where;
+	}
+
+	// WHERE ? 채우기 (다음에 쓸 번호 반환)
+	private int setAdminWhere(PreparedStatement ps, String keyword, MemberStatus status) throws SQLException {	//현호작성
+		int idx = 1;
+		if (keyword != null) {
+			String like = "%" + keyword + "%";
+			ps.setString(idx++, like);
+			ps.setString(idx++, like);
+			ps.setString(idx++, like);
+		}
+		if (status != null) ps.setString(idx++, status.name());
+		return idx;
 	}
 
 	// MemberDTO로 변환

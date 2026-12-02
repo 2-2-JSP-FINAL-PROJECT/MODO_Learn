@@ -165,7 +165,7 @@ public class ReviewService {
 	}
 
 
-	// 도움돼요 / 취소 -> 지금 눌린 상태 반환
+	// 좋아요 / 취소 -> 지금 눌린 상태 반환
 	public boolean toggleLike(int reviewId, String memberId) {
 
 		try (Connection conn = DBUtil.getConnection()) {
@@ -175,7 +175,7 @@ public class ReviewService {
 				throw new ModoException("존재하지 않는 리뷰입니다.");
 			}
 			if (review.getMemberId().equals(memberId)) {
-				throw new ModoException("내 리뷰에는 도움돼요를 누를 수 없습니다.");
+				throw new ModoException("내 리뷰에는 좋아요를 누를 수 없습니다.");
 			}
 
 			// 눌려 있으면 취소, 아니면 등록
@@ -186,7 +186,7 @@ public class ReviewService {
 			return true;
 
 		} catch (SQLException e) {
-			throw new ModoException("도움돼요 처리 중 오류가 발생했습니다.", e);
+			throw new ModoException("좋아요 처리 중 오류가 발생했습니다.", e);
 		}
 	}
 

@@ -216,7 +216,7 @@ public class ReviewDAO {
 	}
 
 
-	// 도움돼요 등록 (예전에 취소했으면 다시 살리기)
+	// 좋아요 등록 (예전에 취소했으면 다시 살리기)
 	public int insertLike(Connection conn, int reviewId, String memberId) throws SQLException {
 
 		String sql = "INSERT INTO REVIEW_LIKE (REVIEW_ID, MEMBER_ID) VALUES (?, ?)"
@@ -231,7 +231,7 @@ public class ReviewDAO {
 	}
 
 
-	// 도움돼요 취소
+	// 좋아요 취소
 	public int deleteLike(Connection conn, int reviewId, String memberId) throws SQLException {
 
 		String sql = "UPDATE REVIEW_LIKE SET DEL_YN = 'Y' WHERE REVIEW_ID = ? AND MEMBER_ID = ? AND DEL_YN = 'N'";
@@ -245,7 +245,7 @@ public class ReviewDAO {
 	}
 
 
-	// 리뷰의 도움돼요 전부 취소 (삭제한 리뷰를 새로 쓸 때)
+	// 리뷰의 좋아요 전부 취소 (삭제한 리뷰를 새로 쓸 때)
 	public int deleteLikesByReview(Connection conn, int reviewId) throws SQLException {
 
 		String sql = "UPDATE REVIEW_LIKE SET DEL_YN = 'Y' WHERE REVIEW_ID = ? AND DEL_YN = 'N'";

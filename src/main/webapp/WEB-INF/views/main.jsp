@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"
 	import="java.util.List, java.util.Arrays, java.util.Collections, java.net.URLEncoder, java.nio.charset.StandardCharsets,
-		com.modo.lecture.dto.LectureDTO, com.modo.access.dto.AccessSummaryDTO" %>
+		com.modo.lecture.dto.LectureDTO, com.modo.access.dto.AccessSummaryDTO, com.modo.notice.dto.NoticeDTO" %>
 <%--
 	메인 화면 (현호작성)
 
@@ -11,6 +11,7 @@
 		popularList    : List<LectureDTO>   인기 강의 (조회수 순)
 		gradeList      : List<LectureDTO>   내 학년 인기 강의 (로그인, 학부모·교사는 전체 인기 강의)
 		favoriteList   : List<LectureDTO>   최근 찜한 강의 (로그인)
+		noticeList     : List<NoticeDTO>    메인 공지 (메인 배너 표시를 켠 공지, 최대 3개 / 없으면 공지 줄을 안 그림)
 	→ 로그인하면 맞춤형 강의검색의 학교급·학년이 미리 선택된다 (다른 것으로 바꿀 수 있음)
 	강의 카드는 lecture/card.jspf 를 같이 쓴다 (목록 화면과 같은 모양)
 --%>
@@ -334,6 +335,7 @@
 	if (level == SchoolLevel.NONE) continue; %>
 			<li class="level-card lv-<%= level.name() %>">
 				<a class="level-card-head" href="<%= ctx %>/lecture/list?level=<%= level.name() %>">
+					<span class="level-ico" aria-hidden="true"></span>
 					<span class="level-name"><%= level.getLabel() %></span>
 					<span class="level-sub">1~<%= level.getMaxGrade() %>학년 전체 강의
 						<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -349,6 +351,38 @@
 		</ul>
 	</div>
 </section>
+
+<%-- ===================== 4-1. 공지 (학교급별로 찾기 아래) ===================== --%>
+<%
+	@SuppressWarnings("unchecked")
+	List<NoticeDTO> noticeList = (List<NoticeDTO>) request.getAttribute("noticeList");
+	if (noticeList != null && !noticeList.isEmpty()) {
+%>
+<section class="main-notice" aria-labelledby="mn-title">
+	<div class="inner">
+		<div class="mn-box">
+			<h2 id="mn-title" class="mn-title">
+				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+				공지
+			</h2>
+			<ul class="mn-list">
+<%	for (NoticeDTO n : noticeList) { %>
+				<li>
+					<a href="<%= ctx %>/notice/detail?id=<%= n.getNoticeId() %>">
+						<span class="mn-type mn-<%= n.getNoticeType().name() %>"><%= h(n.getNoticeType().getLabel()) %></span>
+						<span class="mn-text"><%= h(n.getTitle()) %></span>
+						<time class="mn-date" datetime="<%= n.getRegDate().toLocalDate() %>"><%= String.format("%02d.%02d", n.getRegDate().getMonthValue(), n.getRegDate().getDayOfMonth()) %></time>
+					</a>
+				</li>
+<%	} %>
+			</ul>
+			<a class="mn-more" href="<%= ctx %>/notice/list">전체 보기<span class="sr-only"> (공지사항)</span>
+				<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</a>
+		</div>
+	</div>
+</section>
+<%	} %>
 
 <%-- ===================== 5. 이런 것도 할 수 있어요 ===================== --%>
 <section class="main-section feature-section" aria-labelledby="feature-title">

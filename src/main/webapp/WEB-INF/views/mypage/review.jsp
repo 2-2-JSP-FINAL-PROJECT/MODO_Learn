@@ -47,6 +47,8 @@
 				<a class="btn btn-sm" href="<%= ctx %>/lecture/list">강의 둘러보기</a>
 			</div>
 <% } else { %>
+<%	// 좋아요 엄지 아이콘 (강의 상세 리뷰와 같은 모양)
+	String thumb = "<svg class=\"rv-thumb\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M7 10v12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><path class=\"rv-thumb-hand\" d=\"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>"; %>
 			<ul class="rv-list">
 <%	for (ReviewDTO rv : reviewList) { %>
 				<li class="rv-item">
@@ -54,7 +56,7 @@
 						<strong><a href="<%= ctx %>/lecture/detail?lecId=<%= rv.getLecId() %>#review"><%= h(rv.getLectureTitle()) %></a></strong>
 						<span class="stars" aria-hidden="true"><%= rv.getStars() %></span><span class="sr-only">별점 <%= rv.getRating() %>점</span>
 						<span><%= rv.getRegDate() == null ? "" : rv.getRegDate().toLocalDate() %></span>
-						<span>도움돼요 <%= rv.getLikeCount() %></span>
+						<span class="rv-like-count" title="좋아요"><%= thumb %><span class="sr-only">좋아요</span> <%= rv.getLikeCount() %></span>
 					</div>
 					<p class="rv-content"><%= h(rv.getContent()).replace("\n", "<br>") %></p>
 					<div class="rv-item-foot">

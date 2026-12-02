@@ -3,6 +3,7 @@ package com.modo.member.service;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.List;
 
 import com.modo.common.enums.SchoolLevel;
 import com.modo.common.enums.YnType;
@@ -13,10 +14,13 @@ import com.modo.common.util.PasswordUtil;
 import com.modo.member.dao.MemberDAO;
 import com.modo.member.dto.LoginUser;
 import com.modo.member.dto.MemberDTO;
+import com.modo.member.dto.MemberStatus;
 
 
 //재관작성
 public class MemberService {
+
+	public static final int ADMIN_PAGE_SIZE = 15;   // 관리자 회원 목록 한 페이지 회원 수 (현호작성)
 
 	private final MemberDAO memberDAO = new MemberDAO();
 
@@ -80,6 +84,55 @@ public class MemberService {
 		} catch (SQLException e) {
 			throw new ModoException("회원가입 처리 중 오류가 발생하였습니다.", e);
 		}
+	}
+
+	// ===== 관리자 회원 관리 (현호작성) =====
+
+	// 회원 목록 (검색어·상태 / page는 1부터)
+	public List<MemberDTO> getAdminList(String keyword, MemberStatus status, int page) {	//현호작성
+		try (Connection conn = DBUtil.getConnection()) {
+			int offset = (Math.max(page, 1) - 1) * ADMIN_PAGE_SIZE;
+			return memberDAO.findAdminList(conn, keyword, status, offset, ADMIN_PAGE_SIZE);
+		} catch (SQLException e) {
+			throw new ModoException("회원 목록 조회 중 오류가 발생했습니다.", e);
+		}
+	}
+
+	// 회원 수 (목록과 같은 조건)
+	public int getAdminCount(String keyword, MemberStatus status) {	//현호작성
+		try (Connection conn = DBUtil.getConnection()) {
+			return memberDAO.countAdmin(conn, keyword, status);
+		} catch (SQLException e) {
+			throw new ModoException("회원 수 조회 중 오류가 발생했습니다.", e);
+		}
+	}
+
+	// 이용 제한·해제 (관리자 계정·탈퇴 회원은 바꿀 수 없음)
+	public void changeStatus(String memberId, MemberStatus status) {	//현호작성
+		if (memberId == null || memberId.isBlank() || status == null) {
+			throw new ModoException("바꿀 회원과 상태를 다시 선택해주세요.");
+		}
+		try (Connection conn = DBUtil.getConnection()) {
+			if (memberDAO.updateStatus(conn, memberId.trim(), status) == 0) {
+				throw new ModoException("관리자 계정이나 탈퇴한 회원은 이용 제한을 바꿀 수 없습니다.");
+			}
+		} catch (SQLException e) {
+			throw new ModoException("회원 상태 변경 중 오류가 발생했습니다.", e);
+		}
+	}
+
+	// 오늘 가입한 회원 수 (관리자 대시보드)
+	public int getTodayJoinCount() {	//현호작성
+		try (Connection conn = DBUtil.getConnection()) {
+			return memberDAO.countToday(conn);
+		} catch (SQLException e) {
+			throw new ModoException("신규 회원 수 조회 중 오류가 발생했습니다.", e);
+		}
+	}
+
+	// 전체 페이지 수 (회원이 없어도 1)
+	public static int getAdminTotalPage(int count) {	//현호작성
+		return Math.max(1, (count + ADMIN_PAGE_SIZE - 1) / ADMIN_PAGE_SIZE);
 	}
 
 	// 회원가입 정규식
