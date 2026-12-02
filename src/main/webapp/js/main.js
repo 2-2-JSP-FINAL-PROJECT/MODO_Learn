@@ -2,6 +2,7 @@
    메인 화면 스크립트 (현호작성)
    1. 맞춤형 강의검색 : 학교급을 고르면 학년 목록을 바꾼다
    2. 과목 바로가기 넘기기   3. 맞춤형 강의 탭   4. 강의 카드 넘기기
+   5. 강의 목록 검색 조건 태그
    ===================================================================== */
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -18,6 +19,11 @@ document.addEventListener("DOMContentLoaded", function () {
 			gradeSelect.length = 1;   // "학년 선택" 만 남긴다
 			for (var g = 1; g <= maxGrade; g++) {
 				gradeSelect.add(new Option(g + "학년", String(g)));
+			}
+			// 강의 목록 검색창이면 학년 뒤에 "초등 공통" 같은 학년 없는 강의 선택 (값 0)
+			var commonLabel = option.getAttribute("data-common-label");
+			if (commonLabel && maxGrade > 0) {
+				gradeSelect.add(new Option(commonLabel, "0"));
 			}
 			gradeSelect.disabled = maxGrade === 0;
 		});
@@ -95,4 +101,88 @@ document.addEventListener("DOMContentLoaded", function () {
 			selectTab(tabs[(index + move + tabs.length) % tabs.length], true);
 		});
 	});
+
+	/* ---------- 5. 강의 목록 검색 조건 태그 ---------- */
+	// 고른 학교급·학년·과목·검색어 + 왼쪽 필터를 태그로 보여 주고, X 를 누르면 그 조건만 비운다 (검색·필터 적용 버튼을 눌러야 적용)
+	var filterForm = document.querySelector(".lec-filter");
+	var tagList = document.querySelector(".js-lf-tags");
+	var tagEmpty = document.querySelector(".js-lf-empty");
+
+	if (filterForm && tagList) {
+		var levelField = filterForm.querySelector("#lf-level");
+		var gradeField = filterForm.querySelector("#lf-grade");
+		var subjectField = filterForm.querySelector("#lf-subject");
+		var scopeField = filterForm.querySelector("#lf-scope");
+		var keywordField = filterForm.querySelector("#lf-q");
+		var sideChecks = filterForm.id ? Array.prototype.slice.call(
+				document.querySelectorAll('input[type="checkbox"][form="' + filterForm.id + '"][data-tag]')) : [];
+
+		// 셀렉트에서 고른 글자 (값이 비어 있으면 null)
+		function pickedText(select) {
+			if (!select || select.disabled || select.value === "") return null;
+			return select.options[select.selectedIndex].text;
+		}
+
+		function addTag(text, clear) {
+			var li = document.createElement("li");
+			var btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = "lf-tag";
+			btn.setAttribute("aria-label", text + " 조건 빼기");
+			btn.textContent = text;
+
+			var x = document.createElement("span");
+			x.className = "lf-tag-x";
+			x.setAttribute("aria-hidden", "true");
+			x.textContent = "×";
+			btn.appendChild(x);
+
+			btn.addEventListener("click", function () {
+				clear();
+				renderTags();
+				// 지운 태그 자리에 포커스가 남도록 다음 태그(없으면 검색창)로 옮긴다
+				var next = tagList.querySelector(".lf-tag");
+				(next || keywordField || filterForm).focus();
+			});
+			li.appendChild(btn);
+			tagList.appendChild(li);
+		}
+
+		function renderTags() {
+			tagList.innerHTML = "";
+
+			var level = pickedText(levelField);
+			if (level) addTag(level, function () {
+				levelField.value = "";
+				levelField.dispatchEvent(new Event("change"));   // 학년 목록도 같이 비운다
+			});
+
+			var grade = pickedText(gradeField);
+			if (grade) addTag(grade, function () { gradeField.value = ""; });
+
+			var subject = pickedText(subjectField);
+			if (subject) addTag(subject, function () { subjectField.value = ""; });
+
+			// 왼쪽 필터 체크 (난이도 · 출처 · 자막/수어 / form="lec-search" 로 이 form 에 속함)
+			// form.elements 는 태그 버튼을 넣을 때마다 바뀌어서(태그도 form 안) 고정된 목록(querySelectorAll)으로 돈다
+			sideChecks.forEach(function (field) {
+				if (field.checked) addTag(field.getAttribute("data-tag"), function () { field.checked = false; });
+			});
+
+			var keyword = keywordField ? keywordField.value.trim() : "";
+			if (keyword) {
+				var scope = scopeField && scopeField.value !== "all" ? pickedText(scopeField) : "검색어";
+				addTag(scope + " : " + keyword, function () { keywordField.value = ""; });
+			}
+
+			if (tagEmpty) tagEmpty.hidden = tagList.children.length > 0;
+		}
+
+		// 왼쪽 필터는 form 밖에 있어서 form 의 change 로는 안 잡힌다 -> document 에서 이 form 소속인지 확인
+		document.addEventListener("change", function (e) {
+			if (e.target.form === filterForm) renderTags();
+		});
+		if (keywordField) keywordField.addEventListener("input", renderTags);
+		renderTags();
+	}
 });

@@ -4,7 +4,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
+import java.util.Map;
 
+import com.modo.access.dto.AccessType;
 import com.modo.category.dao.CategoryDAO;
 import com.modo.common.enums.Difficulty;
 import com.modo.common.enums.SchoolLevel;
@@ -30,15 +32,15 @@ public class LectureService {
 
 	// Lecture List
 	public List<LectureDTO> getList(SchoolLevel level, Integer grade, String subject,
-			String keyword, SearchScope scope, boolean ownOnly, String sort, int page) {
+			String keyword, SearchScope scope, boolean ownOnly, List<AccessType> accessTypes,
+			List<Difficulty> difficulties, List<SourceType> sources, String sort, int page) {
 
-		level   = cleanLevel(level);
-		grade   = cleanGrade(level, grade);
+		grade   = cleanGrade(level, grade);   // 목록은 level NONE = 공통 강의라서 cleanLevel 안 함
 		keyword = cleanKeyword(keyword);
 
 		try (Connection conn = DBUtil.getConnection()) {
-			return lectureDAO.findList(conn, level, grade, subject, keyword, scope, ownOnly,
-					sort, offset(page), PAGE_SIZE);
+			return lectureDAO.findList(conn, level, grade, subject, keyword, scope, ownOnly, accessTypes,
+					difficulties, sources, sort, offset(page), PAGE_SIZE);
 
 		} catch (SQLException e) {
 			throw new ModoException("강의 목록 조회 중 오류가 발생했습니다.", e);
@@ -48,14 +50,14 @@ public class LectureService {
 
 	// Lecture All Count
 	public int getCount(SchoolLevel level, Integer grade, String subject,
-			String keyword, SearchScope scope, boolean ownOnly) {
+			String keyword, SearchScope scope, boolean ownOnly, List<AccessType> accessTypes,
+			List<Difficulty> difficulties, List<SourceType> sources) {
 
-		level   = cleanLevel(level);
-		grade   = cleanGrade(level, grade);
+		grade   = cleanGrade(level, grade);   // 목록은 level NONE = 공통 강의라서 cleanLevel 안 함
 		keyword = cleanKeyword(keyword);
 
 		try (Connection conn = DBUtil.getConnection()) {
-			return lectureDAO.count(conn, level, grade, subject, keyword, scope, ownOnly);
+			return lectureDAO.count(conn, level, grade, subject, keyword, scope, ownOnly, accessTypes, difficulties, sources);
 
 		} catch (SQLException e) {
 			throw new ModoException("강의 목록 조회 중 오류가 발생했습니다.", e);
@@ -67,7 +69,7 @@ public class LectureService {
 	public List<LectureDTO> getPopular(int size) {
 
 		try (Connection conn = DBUtil.getConnection()) {
-			return lectureDAO.findList(conn, null, null, null, null, null, false, "popular", 0, size);
+			return lectureDAO.findList(conn, null, null, null, null, null, false, null, null, null, "popular", 0, size);
 
 		} catch (SQLException e) {
 			throw new ModoException("인기 강의 조회 중 오류가 발생했습니다.", e);
@@ -82,7 +84,7 @@ public class LectureService {
 		grade = cleanGrade(level, grade);
 
 		try (Connection conn = DBUtil.getConnection()) {
-			return lectureDAO.findList(conn, level, grade, null, null, null, false, "popular", 0, size);
+			return lectureDAO.findList(conn, level, grade, null, null, null, false, null, null, null, "popular", 0, size);
 
 		} catch (SQLException e) {
 			throw new ModoException("맞춤 강의 조회 중 오류가 발생했습니다.", e);
@@ -144,6 +146,18 @@ public class LectureService {
 
 		} catch (SQLException e) {
 			throw new ModoException("강의 목록 조회 중 오류가 발생했습니다.", e);
+		}
+	}
+
+
+	// 관리자 대시보드 : 학교급별 강의 수 (ELEM, MIDDLE, HIGH, COMMON)
+	public Map<String, Integer> getLevelCounts() {
+
+		try (Connection conn = DBUtil.getConnection()) {
+			return lectureDAO.countByLevel(conn);
+
+		} catch (SQLException e) {
+			throw new ModoException("학교급별 강의 수 조회 중 오류가 발생했습니다.", e);
 		}
 	}
 
@@ -290,9 +304,10 @@ public class LectureService {
 		return (level == SchoolLevel.NONE) ? null : level;
 	}
 
-	// 검색용 학년 (학교급이 없거나 범위 밖이면 전체로)
+	// 검색용 학년 (학교급이 없거나 범위 밖이면 전체로 / 0 = 그 학교급의 공통 강의)
 	private Integer cleanGrade(SchoolLevel level, Integer grade) {
-		if (level == null || grade == null) return null;
+		if (level == null || level == SchoolLevel.NONE || grade == null) return null;
+		if (grade == 0) return 0;
 		return level.isValidGrade(grade) ? grade : null;
 	}
 

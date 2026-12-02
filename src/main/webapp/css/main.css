@@ -8,6 +8,12 @@
 	--lv-elem: #1f9d57;     /* 초등학교 */
 	--lv-middle: #3f63e0;   /* 중학교 */
 	--lv-high: #6a4fc9;     /* 고등학교 */
+	--lv-all: #4b5563;      /* 학교급 없음(공통) */
+	/* 카드 바탕(연한 색) · 글자(진한 색) : 진한 단색 대신 연한 바탕 + 진한 글자 (대비 7:1 이상) */
+	--lv-elem-bg: #e8f6ee;   --lv-elem-ink: #14532d;
+	--lv-middle-bg: #eaf0fd; --lv-middle-ink: #1e3a8a;
+	--lv-high-bg: #f0ecfb;   --lv-high-ink: #3b2780;
+	--lv-all-bg: #eef1f4;    --lv-all-ink: #1f2937;
 	--search-dark: #1f2733;
 }
 
@@ -99,6 +105,27 @@
 .cs-submit:hover { background: #000; }
 .cs-hint { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--accent); font-size: .875rem; font-weight: 500; }
 
+/* ---------- 4-1. 공지 (학교급별로 찾기 아래 한 줄 상자) ---------- */
+.main-notice { margin-top: 65px; }   /* 학교급 카드와 떨어지게 */
+.mn-box {
+	display: flex; align-items: flex-start; gap: 20px;
+	padding: 16px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+}
+.mn-title { display: inline-flex; align-items: center; gap: 6px; flex: none; padding-top: 4px; color: var(--primary); font-size: 1rem; font-weight: 800; }
+.mn-list { flex: 1; min-width: 0; }
+.mn-list a { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.mn-list a:hover .mn-text { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.mn-type {
+	flex: none; padding: 2px 8px; border-radius: 999px; background: var(--primary-light);
+	color: var(--primary); font-size: .75rem; font-weight: 700;
+}
+.mn-type.mn-EVENT { background: #fff3e0; color: #b45309; }
+.mn-type.mn-INFO { background: #eef2ff; color: #4338ca; }
+.mn-text { flex: 1; min-width: 0; overflow: hidden; color: var(--text); font-size: .9375rem; white-space: nowrap; text-overflow: ellipsis; }
+.mn-date { flex: none; color: var(--text-muted); font-size: .8125rem; }
+.mn-more { display: inline-flex; align-items: center; gap: 2px; flex: none; padding-top: 4px; color: var(--text-sub); font-size: .875rem; }
+.mn-more:hover { color: var(--primary); }
+
 /* ---------- 3. 섹션 공통 · 탭 ---------- */
 .main-section { margin-top: 88px; }
 .sec-head { text-align: center; }
@@ -128,7 +155,7 @@
 	padding: 4px 2px 12px;
 }
 .lec-track::-webkit-scrollbar { display: none; }
-.lec-card { scroll-snap-align: start; }
+.lec-card { min-width: 0; scroll-snap-align: start; }   /* 긴 제목이 칸을 밀어내지 않게 */
 .lec-card > a {
 	display: flex; flex-direction: column; height: 100%;
 	border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden;
@@ -136,18 +163,65 @@
 }
 .lec-card > a:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
 .lec-thumb {
-	position: relative; display: flex; flex-direction: column; justify-content: flex-start;
-	height: 160px; padding: 20px 22px; color: #fff; background: var(--lv-elem);
+	position: relative; display: flex; flex-direction: column; align-items: flex-start;
+	height: 160px; padding: 18px 20px; overflow: hidden;
+	background: var(--lv-elem-bg); color: var(--lv-elem-ink);
+	--lv-color: var(--lv-elem);
 }
-.lec-card.lv-MIDDLE .lec-thumb { background: var(--lv-middle); }
-.lec-card.lv-HIGH .lec-thumb { background: var(--lv-high); }
-.lec-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lec-subject { font-size: .8125rem; font-weight: 600; opacity: .9; }
+.lec-card.lv-MIDDLE .lec-thumb { background: var(--lv-middle-bg); color: var(--lv-middle-ink); --lv-color: var(--lv-middle); }
+.lec-card.lv-HIGH .lec-thumb { background: var(--lv-high-bg); color: var(--lv-high-ink); --lv-color: var(--lv-high); }
+.lec-card.lv-ALL .lec-thumb { background: var(--lv-all-bg); color: var(--lv-all-ink); --lv-color: var(--lv-all); }
+/* 오른쪽 위 장식 원 (학교급 색, 아주 연하게) */
+.lec-thumb::before {
+	content: ""; position: absolute; right: -36px; top: -46px;
+	width: 120px; height: 120px; border-radius: 50%;
+	border: 22px solid var(--lv-color); opacity: .08;
+}
+.lec-subject {
+	position: relative; padding: 3px 10px; border-radius: 999px;
+	background: rgba(255, 255, 255, .8); font-size: .75rem; font-weight: 700;
+}
 .lec-thumb-title {
-	margin-top: 4px; font-size: 1.375rem; font-weight: 800; line-height: 1.3;
+	position: relative; margin-top: 8px; padding-right: 52px; font-size: 1.25rem; font-weight: 800; line-height: 1.35;
 	display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.lec-badge { position: absolute; left: 22px; bottom: 0; padding: 3px 8px; background: rgba(0, 0, 0, .55); font-size: .6875rem; font-weight: 600; }
+.lec-badge {
+	position: relative; margin-top: auto; padding: 3px 8px; border-radius: 6px;   /* 제목 아래, 카드 맨 밑 */
+	background: #fff; font-size: .6875rem; font-weight: 700;
+}
+/* 과목 아이콘 : 흰 상자 안에 학교급 색 그림 (과목 이름은 LectureDTO.getSubjectIcon) */
+.lec-ico {
+	position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center;
+	width: 46px; height: 46px; border-radius: 14px; background: #fff; color: var(--lv-color);
+	box-shadow: 0 2px 6px rgba(15, 23, 42, .06);
+}
+.lec-ico::before {
+	content: ""; width: 24px; height: 24px; background: currentColor;
+	-webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat;
+}
+/* 국어 · 영어는 글자로 */
+.ico-kor::before, .ico-eng::before {
+	width: auto; height: auto; background: none; -webkit-mask: none; mask: none;
+	font-size: 1.25rem; font-weight: 800; line-height: 1;
+}
+.ico-kor::before { content: "가"; }
+.ico-eng::before { content: "Aa"; font-size: 1.125rem; }
+.ico-math { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2'/%3E%3C/svg%3E"); }
+.ico-sci { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2'/%3E%3Cpath d='M8.5 2h7'/%3E%3Cpath d='M7 16h10'/%3E%3C/svg%3E"); }
+.ico-soc { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E"); }
+.ico-hist { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 22h18'/%3E%3Cpath d='M6 18v-7'/%3E%3Cpath d='M10 18v-7'/%3E%3Cpath d='M14 18v-7'/%3E%3Cpath d='M18 18v-7'/%3E%3Cpath d='M12 2l8 5H4z'/%3E%3C/svg%3E"); }
+.ico-code { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 18l6-6-6-6'/%3E%3Cpath d='M8 6l-6 6 6 6'/%3E%3C/svg%3E"); }
+.ico-music { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E"); }
+.ico-art { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13.5' cy='6.5' r='1'/%3E%3Ccircle cx='17.5' cy='10.5' r='1'/%3E%3Ccircle cx='8.5' cy='7.5' r='1'/%3E%3Ccircle cx='6.5' cy='12.5' r='1'/%3E%3Cpath d='M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z'/%3E%3C/svg%3E"); }
+.ico-pe { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2'/%3E%3C/svg%3E"); }
+.ico-moral { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E"); }
+.ico-book { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E"); }
+/* 유튜브 썸네일이 있으면 사진을 꽉 채우고, 분류만 사진 위에 어둡게 */
+.lec-thumb img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+.lec-thumb.has-img { background: #000; }
+.lec-thumb.has-img .lec-badge { position: absolute; z-index: 2; left: 0; bottom: 0; border-radius: 0 6px 0 0; background: rgba(0, 0, 0, .65); color: #fff; }
+.lec-thumb.has-img .lec-ico,
+.lec-thumb.has-img::before { display: none; }
 .lec-body { padding: 14px 18px 18px; }
 .lec-kicker { color: #c2338a; font-size: .75rem; font-weight: 600; }
 .lec-title { margin-top: 4px; font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -176,18 +250,31 @@
 .level-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px; }
 .level-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; }
 .level-card-head {
-	position: relative; display: flex; flex-direction: column; gap: 6px;
-	min-height: 150px; padding: 26px 26px 22px; overflow: hidden;
-	background: var(--lv-elem); color: #fff;
+	position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px;
+	min-height: 130px; padding: 24px 26px; overflow: hidden;
+	background: var(--lv-elem-bg); color: var(--lv-elem-ink); --lv-color: var(--lv-elem);
 }
-.level-card.lv-MIDDLE .level-card-head { background: var(--lv-middle); }
-.level-card.lv-HIGH .level-card-head { background: var(--lv-high); }
+.level-card.lv-MIDDLE .level-card-head { background: var(--lv-middle-bg); color: var(--lv-middle-ink); --lv-color: var(--lv-middle); }
+.level-card.lv-HIGH .level-card-head { background: var(--lv-high-bg); color: var(--lv-high-ink); --lv-color: var(--lv-high); }
 .level-card-head::after {
 	content: ""; position: absolute; right: -40px; bottom: -60px;
-	width: 160px; height: 160px; border-radius: 50%; border: 28px solid rgba(255, 255, 255, .12);
+	width: 160px; height: 160px; border-radius: 50%; border: 28px solid var(--lv-color); opacity: .08;
 }
-.level-name { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; }
-.level-sub { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; font-size: .875rem; font-weight: 600; opacity: .95; }
+/* 학교급 아이콘 (초등 책가방 · 중등 책 · 고등 학사모) */
+.level-ico {
+	grid-row: span 2; display: grid; place-items: center;
+	width: 60px; height: 60px; border-radius: 16px; background: #fff; color: var(--lv-color);
+	box-shadow: 0 2px 6px rgba(15, 23, 42, .06);
+}
+.level-ico::before {
+	content: ""; width: 30px; height: 30px; background: currentColor;
+	-webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat;
+}
+.level-card.lv-ELEM .level-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z'/%3E%3Cpath d='M8 10h8'/%3E%3Cpath d='M8 18h8'/%3E%3Cpath d='M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6'/%3E%3Cpath d='M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E"); }
+.level-card.lv-MIDDLE .level-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/%3E%3C/svg%3E"); }
+.level-card.lv-HIGH .level-ico { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z'/%3E%3Cpath d='M22 10v6'/%3E%3Cpath d='M6 12.5V16a6 3 0 0 0 12 0v-3.5'/%3E%3C/svg%3E"); }
+.level-name { align-self: end; font-size: 1.625rem; font-weight: 800; letter-spacing: -.02em; }
+.level-sub { align-self: start; display: inline-flex; align-items: center; gap: 4px; font-size: .875rem; font-weight: 700; }
 .level-card-head:hover .level-sub { text-decoration: underline; text-underline-offset: 3px; }
 .level-grades { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 20px 20px; }
 .level-grades a {
@@ -214,8 +301,16 @@
 
 /* ---------- 7. 고대비 ---------- */
 html.high-contrast .main-hero,
-html.high-contrast .level-card-head,
-html.high-contrast .lec-thumb { background: #000; border-bottom: 2px solid var(--primary); }
+html.high-contrast .level-card .level-card-head,
+html.high-contrast .lec-card .lec-thumb { background: #000; color: #fff; border-bottom: 2px solid var(--primary); }
+html.high-contrast .lec-thumb::before,
+html.high-contrast .level-card-head::after { display: none; }
+html.high-contrast .lec-subject,
+html.high-contrast .lec-badge,
+html.high-contrast .lec-ico,
+html.high-contrast .level-ico { background: #000; color: var(--primary); border: 1px solid #888; box-shadow: none; }
+html.high-contrast .lec-subject,
+html.high-contrast .lec-badge { color: #fff; }
 html.high-contrast .subject-quick,
 html.high-contrast .cs-form,
 html.high-contrast .empty-box,
@@ -223,6 +318,8 @@ html.high-contrast .level-card,
 html.high-contrast .lec-card > a,
 html.high-contrast .feature-list a,
 html.high-contrast .tabs [role="tab"],
+html.high-contrast .mn-box,
+html.high-contrast .mn-type,
 html.high-contrast .sq-icon,
 html.high-contrast .empty-icon { background: #000; color: #fff; border-color: #888; }
 html.high-contrast .cs-title, html.high-contrast .cs-submit { background: var(--primary); color: #000; }
@@ -252,6 +349,10 @@ html.high-contrast .tabs [role="tab"][aria-selected="true"] { background: var(--
 	.cs-submit { flex: 0 0 96px; }
 
 	.main-section { margin-top: 64px; }
+	.main-notice { margin-top: 40px; }
+	.mn-box { flex-wrap: wrap; gap: 8px 16px; padding: 14px 16px; }
+	.mn-list { flex: 1 1 100%; order: 3; }
+	.mn-more { margin-left: auto; }
 	.sec-title { font-size: 1.5rem; }
 	.sec-tools { flex-wrap: wrap; }
 	.lec-track { grid-auto-columns: calc((100% - 20px) / 2); }

@@ -33,8 +33,11 @@ public class LoginFilter implements Filter {
             return;
         }
 
-        // 관리자 페이지는 ADMIN만
-        if (req.getRequestURI().startsWith(req.getContextPath() + "/admin/") && !loginUser.isAdmin()) {
+        // 관리자 페이지는 ADMIN만 (/admin 대시보드도 포함 //현호작성)
+        String adminPath = req.getContextPath() + "/admin";
+        String uri = req.getRequestURI();
+        boolean adminPage = uri.equals(adminPath) || uri.startsWith(adminPath + "/");
+        if (adminPage && !loginUser.isAdmin()) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }

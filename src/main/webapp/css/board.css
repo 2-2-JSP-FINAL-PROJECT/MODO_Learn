@@ -113,6 +113,22 @@
 .report-done { color: var(--text-sub); font-size: .875rem; white-space: nowrap; }
 .report-done small { display: block; color: var(--text-muted); font-size: .75rem; }
 
+/* 현호작성 : 상태 탭 + 신고 사유 셀렉트 한 줄 (좁으면 아래로 내려감) */
+.rp-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 16px; }
+.rp-tools .chip-row { margin-top: 0; }
+.rp-filter { display: flex; align-items: center; gap: 8px; margin: 0; }
+.rp-filter label { color: var(--text-sub); font-size: .875rem; font-weight: 700; white-space: nowrap; }
+.rp-filter select {
+	height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+	background: var(--bg); font-size: .875rem;
+}
+.rp-filter .btn { height: 36px; }
+
+/* 현호작성 : 처리 결과 배지 (색 + 글자로 구분 / 링크 수정 = 파랑, 강의 숨김 = 빨강, 문제 없음 = 회색) */
+.badge.rp-fixed { background: #e8f0fe; color: #1f4fb8; border-color: #c4d6fb; }
+.badge.rp-hidden { background: #fdecec; color: #b42318; border-color: #f5c2c0; }
+.badge.rp-ok { background: var(--bg-gray); color: var(--text-sub); border-color: var(--line); }
+
 /* ---------- 5-1. 관리자 표의 관리 버튼 ----------
    관리자 화면 표의 수정·삭제 같은 밑줄 글자 링크를 "구분" 뱃지처럼 작은 상자 버튼으로.
    JSP는 그대로 두고 이미 있는 .row-actions 안의 .link-btn 에만 적용
@@ -149,7 +165,11 @@ html.high-contrast .board-search { border: 2px solid var(--line-strong); }
 html.high-contrast .board-search:focus-within { border-color: var(--primary); box-shadow: none; }
 html.high-contrast .board-search select,
 html.high-contrast .board-search input,
-html.high-contrast .report-process select { background: var(--bg); color: var(--text); }
+html.high-contrast .report-process select,
+html.high-contrast .rp-filter select { background: var(--bg); color: var(--text); }   /* .rp-filter 현호작성 */
+/* 현호작성 : 고대비에서도 처리 결과가 테두리 색으로 구분되게 */
+html.high-contrast .badge.rp-fixed { border-color: #6ea8ff; color: #9cc3ff; }
+html.high-contrast .badge.rp-hidden { border-color: #ff7b72; color: #ffaba5; }
 html.high-contrast .board-search-btn:hover { background: var(--primary); color: var(--bg); }
 html.high-contrast .board-article,
 html.high-contrast .answer-item { border-color: var(--line-strong); }

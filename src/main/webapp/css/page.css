@@ -77,6 +77,7 @@ fieldset.form-field legend { padding: 0; font-size: .9375rem; font-weight: 700; 
 .data-table form { margin: 0; }
 .link-btn { color: var(--accent); font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .link-btn.danger { color: #b42318; }
+.data-table .badge { white-space: nowrap; }
 
 /* ---------- 5. 찜한 강의 (GooDee 관심상품 그룹 관리 방식 : 왼쪽 강의 카드 + 오른쪽 폴더) ---------- */
 .btn-danger { border-color: #e5b3b0; color: #b42318; }
@@ -100,6 +101,8 @@ fieldset.form-field legend { padding: 0; font-size: .9375rem; font-weight: 700; 
 .fav-card-link:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .fav-card .lec-thumb { height: 130px; padding: 16px 18px; }
 .fav-card .lec-thumb-title { font-size: 1.125rem; }
+.fav-card .lec-ico { width: 40px; height: 40px; border-radius: 12px; }
+.fav-card .lec-ico::before { width: 20px; height: 20px; }
 .fav-card .lec-body { padding: 12px 14px 14px; }
 .fav-card.is-selected .fav-card-link { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
 
@@ -154,6 +157,25 @@ fieldset.form-field legend { padding: 0; font-size: .9375rem; font-weight: 700; 
 .error-desc { margin-top: 12px; color: var(--text-sub); line-height: 1.7; }
 .error-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
 
+/* 관리자 대시보드 (WEB-INF/views/admin/main.jsp) : 숫자 카드 4개 + 학교급별 막대 */
+.dash-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.dash-card { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; transition: border-color .15s, box-shadow .15s; }
+.dash-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+.dash-card.is-todo { border-color: var(--primary); background: var(--primary-light); }
+.dash-label { color: var(--text-sub); font-size: .9375rem; font-weight: 700; }
+.dash-num { font-size: 2rem; font-weight: 900; line-height: 1.1; color: var(--text); }
+.dash-num small { margin-left: 2px; font-size: 1rem; font-weight: 700; color: var(--text-sub); }
+.dash-card.is-todo .dash-num { color: var(--primary); }
+.dash-more { margin-top: auto; color: var(--text-muted); font-size: .8125rem; }
+.dash-bars { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.dash-bars li { display: grid; grid-template-columns: 84px minmax(0, 1fr) 110px; align-items: center; gap: 12px; }
+.dash-bar-name { font-weight: 700; color: var(--text); }
+.dash-bar-name:hover { color: var(--primary); text-decoration: underline; }
+.dash-bar { display: block; height: 14px; border-radius: 999px; background: var(--bg-gray); overflow: hidden; }
+.dash-bar span { display: block; height: 100%; min-width: 2px; border-radius: 999px; background: var(--primary); }
+.dash-bar-num { text-align: right; font-weight: 700; white-space: nowrap; }
+.dash-bar-num small { color: var(--text-muted); font-weight: 400; }
+
 /* ---------- 6. 고대비 ---------- */
 html.high-contrast .auth-card,
 html.high-contrast .my-nav,
@@ -169,7 +191,10 @@ html.high-contrast .form-field input,
 html.high-contrast .form-field select,
 html.high-contrast .form-field textarea,
 html.high-contrast .radio-chips label,
-html.high-contrast .data-table thead th { background: #000; color: #fff; border-color: #888; }
+html.high-contrast .data-table thead th,
+html.high-contrast .dash-card,
+html.high-contrast .dash-bar { background: #000; color: #fff; border-color: #888; }
+html.high-contrast .dash-card.is-todo { border-color: var(--primary); }
 html.high-contrast .my-nav a[aria-current="page"],
 html.high-contrast .folder-item[aria-current="page"] { background: var(--primary); color: #000; border-color: var(--primary); }
 
@@ -182,6 +207,7 @@ html.high-contrast .folder-item[aria-current="page"] { background: var(--primary
 	.fav-layout { grid-template-columns: 1fr; }
 	.folder-panel { order: -1; }
 	.fav-grid { grid-template-columns: repeat(2, 1fr); }
+	.dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 861px) and (max-width: 1100px) {
 	.fav-grid { grid-template-columns: repeat(2, 1fr); }
@@ -192,4 +218,5 @@ html.high-contrast .folder-item[aria-current="page"] { background: var(--primary
 	.panel { padding: 18px; }
 	.fav-panel { padding: 14px; }
 	.fav-grid { grid-template-columns: 1fr; }
+	.dash-bars li { grid-template-columns: 70px minmax(0, 1fr) auto; gap: 8px; }
 }

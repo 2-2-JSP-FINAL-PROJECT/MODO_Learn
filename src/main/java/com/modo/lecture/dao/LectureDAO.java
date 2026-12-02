@@ -7,9 +7,12 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.modo.common.enums.Difficulty;
+import com.modo.access.dto.AccessType;
 import com.modo.common.enums.SchoolLevel;
 import com.modo.common.enums.SourceType;
 import com.modo.common.enums.YnType;
@@ -25,13 +28,20 @@ public class LectureDAO {
 			+ " WHERE LT.LEC_ID = LECTURE_SUMMARY.LEC_ID AND LT.DEL_YN = 'N' AND T.DEL_YN = 'N'"
 			+ " AND T.TAG_NAME LIKE ?)";
 
+	// 자막·수어 있는 강의만 (관리자가 확인한 것만, 삭제 제외)
+	private static final String ACCESS_EXISTS =
+			"EXISTS (SELECT 1 FROM LECTURE_ACCESS A WHERE A.LEC_ID = LECTURE_SUMMARY.LEC_ID"
+			+ " AND A.ACC_TYPE = ? AND A.VERIFY_YN = 'Y' AND A.DEL_YN = 'N')";
+
 	// Lecture List
+	// accessTypes : 자막·수어 필터 (null 이거나 비어 있으면 전체 / 여러 개면 모두 있는 강의만)
 	public List<LectureDTO> findList(Connection conn, SchoolLevel level, Integer grade, String subject,
-			String keyword, SearchScope scope, boolean ownOnly, String sort, int offset, int size) throws SQLException {
+			String keyword, SearchScope scope, boolean ownOnly, List<AccessType> accessTypes,
+			List<Difficulty> difficulties, List<SourceType> sources, String sort, int offset, int size) throws SQLException {
 
 		List<Object> params = new ArrayList<>();
 		String sql = "SELECT * FROM LECTURE_SUMMARY"
-				+ where(params, level, grade, subject, keyword, scope, ownOnly)
+				+ where(params, level, grade, subject, keyword, scope, ownOnly, accessTypes, difficulties, sources)
 				+ orderBy(sort)
 				+ " LIMIT ? OFFSET ?";
 		params.add(size);
@@ -54,11 +64,12 @@ public class LectureDAO {
 
 	// Lecture All Count
 	public int count(Connection conn, SchoolLevel level, Integer grade, String subject,
-			String keyword, SearchScope scope, boolean ownOnly) throws SQLException {
+			String keyword, SearchScope scope, boolean ownOnly, List<AccessType> accessTypes,
+			List<Difficulty> difficulties, List<SourceType> sources) throws SQLException {
 
 		List<Object> params = new ArrayList<>();
 		String sql = "SELECT COUNT(*) FROM LECTURE_SUMMARY"
-				+ where(params, level, grade, subject, keyword, scope, ownOnly);
+				+ where(params, level, grade, subject, keyword, scope, ownOnly, accessTypes, difficulties, sources);
 
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -95,6 +106,28 @@ public class LectureDAO {
 		return list;
 	}
 
+
+	// 관리자 대시보드 : 학교급별 강의 수 (숨긴 강의 포함 / 학교급 없는 강의는 COMMON)
+	// 강의가 없는 학교급도 0 으로 넣어서 ELEM, MIDDLE, HIGH, COMMON 순서로 돌려준다
+	public Map<String, Integer> countByLevel(Connection conn) throws SQLException {
+
+		String sql = "SELECT SCHOOL_LEVEL, COUNT(*) AS CNT FROM LECTURE_SUMMARY GROUP BY SCHOOL_LEVEL";
+		Map<String, Integer> map = new LinkedHashMap<>();
+		map.put(SchoolLevel.ELEM.name(), 0);
+		map.put(SchoolLevel.MIDDLE.name(), 0);
+		map.put(SchoolLevel.HIGH.name(), 0);
+		map.put("COMMON", 0);
+
+		try (PreparedStatement ps = conn.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				String level = rs.getString("SCHOOL_LEVEL");
+				String key = (level == null || SchoolLevel.NONE.name().equals(level)) ? "COMMON" : level;
+				map.merge(key, rs.getInt("CNT"), Integer::sum);
+			}
+		}
+		return map;
+	}
 
 	// 관리자 Lecture All Count
 	public int countAdmin(Connection conn, String keyword) throws SQLException {
@@ -243,23 +276,29 @@ public class LectureDAO {
 	}
 
 
-	// 사용자 목록 검색 조건 
-	// 분류가 null이면 전체검색
+	// 사용자 목록 검색 조건
+	// 조건 값이 null이면 그 조건은 전체검색
+	// level NONE = 공통 강의 (학교급 없는 강의만) / grade 0 = 학교급 공통 (학년 없는 강의만)
 	private String where(List<Object> params, SchoolLevel level, Integer grade,
-			String subject, String keyword, SearchScope scope, boolean ownOnly) {
+			String subject, String keyword, SearchScope scope, boolean ownOnly, List<AccessType> accessTypes,
+			List<Difficulty> difficulties, List<SourceType> sources) {
 
 		StringBuilder sql = new StringBuilder(" WHERE HIDE_YN = 'N'");   // DEL_YN = 'N'은 뷰에서 처리
 
-		if (level != null) {
-			sql.append(" AND (SCHOOL_LEVEL = ? OR SCHOOL_LEVEL IS NULL)");
+		if (level == SchoolLevel.NONE) {
+			sql.append(" AND SCHOOL_LEVEL IS NULL");
+		} else if (level != null) {
+			sql.append(" AND SCHOOL_LEVEL = ?");
 			params.add(level.name());
 		}
-		if (grade != null) {
-			sql.append(" AND (GRADE = ? OR GRADE IS NULL)");
+		if (grade != null && grade == 0) {
+			sql.append(" AND GRADE IS NULL");
+		} else if (grade != null) {
+			sql.append(" AND GRADE = ?");
 			params.add(grade);
 		}
 		if (subject != null) {
-			sql.append(" AND (SUBJECT_NAME = ? OR SUBJECT_NAME IS NULL)");
+			sql.append(" AND SUBJECT_NAME = ?");
 			params.add(subject);
 		}
 		// 검색 범위별 조건 (scope = null 이면 전체)
@@ -281,7 +320,32 @@ public class LectureDAO {
 		if (ownOnly) {
 			sql.append(" AND OWN_YN = 'Y'");
 		}
+		// 난이도 · 출처 (여러 개 고르면 그중 하나라도 맞으면)
+		if (difficulties != null && !difficulties.isEmpty()) {
+			sql.append(" AND DIFFICULTY IN (").append(marks(difficulties.size())).append(")");
+			for (Difficulty d : difficulties) params.add(d.name());
+		}
+		if (sources != null && !sources.isEmpty()) {
+			sql.append(" AND SOURCE_TYPE IN (").append(marks(sources.size())).append(")");
+			for (SourceType s : sources) params.add(s.name());
+		}
+		// 자막·수어 (고른 것이 모두 있어야 함)
+		if (accessTypes != null) {
+			for (AccessType type : accessTypes) {
+				sql.append(" AND ").append(ACCESS_EXISTS);
+				params.add(type.name());
+			}
+		}
 		return sql.toString();
+	}
+
+	// IN ( ) 안에 넣을 물음표 (예 : 3 -> "?, ?, ?")
+	private String marks(int n) {
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < n; i++) {
+			sb.append(i == 0 ? "?" : ", ?");
+		}
+		return sb.toString();
 	}
 
 	// 정렬 

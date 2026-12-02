@@ -2,7 +2,7 @@
    모두의 강의실 공통 스크립트 (현호작성)
    1. 전체 메뉴(☰) 열기·닫기   2. 학년 펼침 메뉴 키보드 지원
    3. 글자 크기 · 고대비      4. 강의 출처 사이트 이동   5. 맨 위로
-   6. 최근 본 강의 (오른쪽 바로가기)
+   6. 최근 본 강의 (오른쪽 바로가기)   7. 읽어주기 (TTS)
    ===================================================================== */
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -271,5 +271,90 @@ document.addEventListener("DOMContentLoaded", function () {
 		});
 
 		renderRecent();
+	}
+
+	/* ---------- 7. 읽어주기 (TTS) ---------- */
+	// 상단 바의 읽어주기 버튼 (접근성 설정에서 켠 회원만 있음 / 읽는 중이면 aria-pressed="true" 로 초록 굵게)
+	// 고른(드래그한) 글자가 있으면 그 부분만, 없으면 화면 본문(#main)을 설정한 속도로 읽는다 / 다시 누르면 멈춤
+	var ttsBtn = document.querySelector(".js-tts");
+
+	if (ttsBtn && !("speechSynthesis" in window)) {
+		ttsBtn.parentElement.hidden = true;   // 읽어주기를 못 하는 브라우저면 버튼을 숨긴다
+	} else if (ttsBtn) {
+		var ttsLabel = ttsBtn.querySelector(".js-tts-label");
+		var ttsRate = parseFloat(ttsBtn.getAttribute("data-rate")) || 1;
+		var ttsPicked = "";
+
+		function setReading(on) {
+			ttsBtn.classList.toggle("is-reading", on);
+			ttsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+			ttsLabel.textContent = on ? "읽기 멈춤" : "읽어주기";
+		}
+
+		function stopReading() {
+			window.speechSynthesis.cancel();
+			setReading(false);
+		}
+
+		// 줄 단위로, 긴 줄은 문장 단위로 나눈다 (긴 글을 한 번에 넘기면 브라우저가 중간에 멈추는 경우가 있음)
+		function splitText(text) {
+			var chunks = [];
+			text.split(/\n+/).forEach(function (line) {
+				line = line.replace(/\s+/g, " ").trim();
+				if (!line) return;
+				if (line.length <= 200) {
+					chunks.push(line);
+					return;
+				}
+				var cur = "";
+				(line.match(/[^.!?]+[.!?]*\s*/g) || [line]).forEach(function (part) {
+					if (cur && (cur + part).length > 200) {
+						chunks.push(cur);
+						cur = "";
+					}
+					cur += part;
+				});
+				if (cur.trim()) chunks.push(cur);
+			});
+			return chunks;
+		}
+
+		// 마우스로 누르는 순간 고른 글자가 풀릴 수 있어서 미리 기억해 둔다
+		ttsBtn.addEventListener("mousedown", function () {
+			ttsPicked = String(window.getSelection()).trim();
+		});
+
+		ttsBtn.addEventListener("click", function () {
+			if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+				stopReading();
+				return;
+			}
+			var main = document.getElementById("main");
+			var text = ttsPicked || String(window.getSelection()).trim() || (main ? main.innerText : "");
+			ttsPicked = "";
+
+			var chunks = splitText(text);
+			if (chunks.length === 0) return;
+
+			chunks.forEach(function (chunk, i) {
+				var u = new SpeechSynthesisUtterance(chunk);
+				u.lang = "ko-KR";
+				u.rate = ttsRate;
+				if (i === chunks.length - 1) {
+					u.onend = function () { setReading(false); };
+				}
+				u.onerror = function () { setReading(false); };
+				window.speechSynthesis.speak(u);
+			});
+			setReading(true);
+		});
+
+		// Esc 로도 멈추고, 다른 화면으로 넘어가면 읽던 것을 멈춘다
+		document.addEventListener("keydown", function (e) {
+			if (e.key === "Escape" && ttsBtn.classList.contains("is-reading")) stopReading();
+		});
+		window.addEventListener("pagehide", function () {
+			window.speechSynthesis.cancel();
+		});
 	}
 });

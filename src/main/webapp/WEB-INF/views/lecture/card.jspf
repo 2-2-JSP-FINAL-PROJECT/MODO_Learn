@@ -6,13 +6,14 @@
 --%>
 <li class="lec-card lv-<%= lec.getSchoolLevel() == null ? "ALL" : lec.getSchoolLevel().name() %>">
 	<a href="<%= ctx %>/lecture/detail?lecId=<%= lec.getLecId() %>">
-		<div class="lec-thumb">
+		<div class="lec-thumb<%= lec.getThumbnailUrl() != null ? " has-img" : "" %>">
 <% if (lec.getThumbnailUrl() != null) { %>
 			<img src="<%= lec.getThumbnailUrl() %>" alt="" loading="lazy">
 <% } %>
 			<span class="lec-subject"><%= h(lec.getSubjectName() == null ? "전체 과목" : lec.getSubjectName()) %></span>
 			<strong class="lec-thumb-title" aria-hidden="true"><%= h(lec.getTitle()) %></strong>
 			<span class="lec-badge"><%= h(lec.getCategoryName()) %></span>
+			<span class="lec-ico ico-<%= lec.getSubjectIcon() %>" aria-hidden="true"></span>
 		</div>
 		<div class="lec-body">
 			<p class="lec-flags">

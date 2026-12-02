@@ -230,6 +230,24 @@ public class LectureDTO {
 		return CategoryDTO.toFullName(schoolLevel, grade, subjectName);
 	}
 
+	// 강의 카드 과목 아이콘 이름 (main.css .ico-이름, 모르는 과목은 책 아이콘)
+	public String getSubjectIcon() {
+		String s = subjectName;
+		if (s == null) return "book";
+		if (s.contains("수학")) return "math";
+		if (s.contains("국어") || s.contains("문학")) return "kor";
+		if (s.contains("영어")) return "eng";
+		if (s.contains("과학") || s.contains("물리") || s.contains("화학") || s.contains("생명") || s.contains("지구")) return "sci";
+		if (s.contains("역사") || s.contains("한국사")) return "hist";
+		if (s.contains("사회") || s.contains("지리")) return "soc";
+		if (s.contains("정보") || s.contains("코딩")) return "code";
+		if (s.contains("음악")) return "music";
+		if (s.contains("미술")) return "art";
+		if (s.contains("체육")) return "pe";
+		if (s.contains("도덕") || s.contains("윤리")) return "moral";
+		return "book";
+	}
+
 	// 유튜브 썸네일 주소 (영상 ID 없으면 null -> 화면에서 기본 이미지)
 	public String getThumbnailUrl() {
 		if (videoId == null) return null;

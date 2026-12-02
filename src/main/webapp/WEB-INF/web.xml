@@ -11,4 +11,14 @@
 		<location>/WEB-INF/views/error/404.jsp</location>
 	</error-page>
 
+	<!-- 서버 오류 · sendError(500) · 처리 못 한 예외 -> 500 안내 화면 -->
+	<error-page>
+		<error-code>500</error-code>
+		<location>/WEB-INF/views/error/500.jsp</location>
+	</error-page>
+	<error-page>
+		<exception-type>java.lang.Throwable</exception-type>
+		<location>/WEB-INF/views/error/500.jsp</location>
+	</error-page>
+
 </web-app>

@@ -144,7 +144,7 @@ public class ReviewController extends HttpServlet {
 	}
 
 
-	// 도움돼요 / 취소 -> 강의 상세 리뷰 영역으로
+	// 좋아요 / 취소 -> 강의 상세 리뷰 영역으로
 	private void like(HttpServletRequest req,
 			HttpServletResponse resp) throws ServletException, IOException {
 

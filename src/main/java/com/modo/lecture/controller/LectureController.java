@@ -1,10 +1,15 @@
 package com.modo.lecture.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
+import com.modo.access.dto.AccessType;
 import com.modo.access.service.LectureAccessService;
 import com.modo.category.service.CategoryService;
+import com.modo.common.enums.Difficulty;
 import com.modo.common.enums.SchoolLevel;
+import com.modo.common.enums.SourceType;
 import com.modo.common.exception.ModoException;
 import com.modo.favorite.service.FavoriteService;
 import com.modo.lecture.dto.LectureDTO;
@@ -70,21 +75,38 @@ public class LectureController extends HttpServlet {
 		Integer page      = parseInt(req.getParameter("page"));
 		if (page == null || page < 1) page = 1;
 
-		int count = lectureService.getCount(level, grade, subject, q, scope, ownOnly);
+		// 자막·수어 필터 (체크하면 Y / 둘 다 고르면 둘 다 있는 강의만)
+		boolean caption = "Y".equals(req.getParameter("caption"));
+		boolean sign    = "Y".equals(req.getParameter("sign"));
+		List<AccessType> accessTypes = new ArrayList<>();
+		if (caption) accessTypes.add(AccessType.CAPTION);
+		if (sign) accessTypes.add(AccessType.SIGN);
 
-		req.setAttribute("lectureList", lectureService.getList(level, grade, subject, q, scope, ownOnly, sort, page));
+		// 난이도 · 출처 (왼쪽 필터 체크, 여러 개 가능 / 하나도 없으면 전체)
+		List<Difficulty> difficulties = parseEnums(Difficulty.class, req.getParameterValues("difficulty"));
+		List<SourceType> sources      = parseEnums(SourceType.class, req.getParameterValues("source"));
+
+		int count = lectureService.getCount(level, grade, subject, q, scope, ownOnly, accessTypes, difficulties, sources);
+
+		req.setAttribute("lectureList", lectureService.getList(level, grade, subject, q, scope, ownOnly, accessTypes,
+				difficulties, sources, sort, page));
 		req.setAttribute("count", count);
 		req.setAttribute("page", page);
 		req.setAttribute("totalPage", LectureService.getTotalPage(count));
 		req.setAttribute("subjects", categoryService.getSubjects()); 
 
-		// 검색창·필터에 입력값 유지위한 코드
-		req.setAttribute("level", level == null ? null : level.name());
+		// 검색창·필터에 입력값 유지위한 코드 (공통 강의는 화면에서 COMMON)
+		String levelName = levelName(level);
+		req.setAttribute("level", levelName);
 		req.setAttribute("grade", grade);
 		req.setAttribute("subject", subject);
 		req.setAttribute("q", q);
 		req.setAttribute("scope", scope.name());
 		req.setAttribute("sort", sort);
+		req.setAttribute("caption", caption);
+		req.setAttribute("sign", sign);
+		req.setAttribute("difficulties", names(difficulties));   // 체크 상태 유지용 (예 : [BASIC, NORMAL])
+		req.setAttribute("sources", names(sources));
 
 		// 헤더 제목·메뉴 표시
 		// 검색어가 있으면 "'수학' 검색 결과"
@@ -93,10 +115,13 @@ public class LectureController extends HttpServlet {
 			req.setAttribute("menu", "own");
 		} else if (q != null) {
 			req.setAttribute("pageTitle", "'" + q + "' 검색 결과");
-			req.setAttribute("menu", level == null ? null : level.name());
+			req.setAttribute("menu", levelName);
+		} else if (level == SchoolLevel.NONE) {
+			req.setAttribute("pageTitle", "공통 강의");
+			req.setAttribute("menu", levelName);
 		} else {
 			req.setAttribute("pageTitle", level == null ? "강의 목록" : level.getLabel() + " 강의");
-			req.setAttribute("menu", level == null ? null : level.name());
+			req.setAttribute("menu", levelName);
 		}
 
 		forward(req, resp, ownOnly ? "lecture/own" : "lecture/list");
@@ -149,7 +174,7 @@ public class LectureController extends HttpServlet {
 		}
 
 		req.setAttribute("pageTitle", lecture.getTitle());
-		req.setAttribute("menu", lecture.getSchoolLevel() == null ? null : lecture.getSchoolLevel().name());
+		req.setAttribute("menu", lecture.getSchoolLevel() == null ? "COMMON" : lecture.getSchoolLevel().name());
 		forward(req, resp, "lecture/detail");
 	}
 
@@ -161,14 +186,45 @@ public class LectureController extends HttpServlet {
 	}
 
 	// 학교급 문자열 -> ENUM (없거나 잘못된 값이면 null = 전체)
+	// COMMON = 공통 강의 (학교급 없는 강의) -> 검색에서는 NONE 으로 넘긴다
 	private SchoolLevel parseSchoolLevel(String value) {
 		value = trim(value);
 		if (value == null) return null;
+		if ("COMMON".equals(value)) return SchoolLevel.NONE;
 		try {
 			return SchoolLevel.valueOf(value);
 		} catch (IllegalArgumentException e) {
 			return null;
 		}
+	}
+
+	// 같은 이름으로 여러 개 넘어온 문자열 -> ENUM 목록 (난이도·출처 / 잘못된 값·중복은 뺀다)
+	private <E extends Enum<E>> List<E> parseEnums(Class<E> type, String[] values) {
+		List<E> list = new ArrayList<>();
+		if (values == null) return list;
+		for (String value : values) {
+			value = trim(value);
+			if (value == null) continue;
+			try {
+				E e = Enum.valueOf(type, value);
+				if (!list.contains(e)) list.add(e);
+			} catch (IllegalArgumentException ignore) {
+			}
+		}
+		return list;
+	}
+
+	// ENUM 목록 -> 이름 목록 (화면에서 체크 여부 확인용)
+	private List<String> names(List<? extends Enum<?>> list) {
+		List<String> names = new ArrayList<>();
+		for (Enum<?> e : list) names.add(e.name());
+		return names;
+	}
+
+	// ENUM -> 화면·링크에 쓸 학교급 값 (NONE 은 COMMON)
+	private String levelName(SchoolLevel level) {
+		if (level == null) return null;
+		return level == SchoolLevel.NONE ? "COMMON" : level.name();
 	}
 
 	// 숫자 문자열 -> Integer (없거나 잘못된 값이면 null)

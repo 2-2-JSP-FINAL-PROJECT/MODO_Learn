@@ -85,18 +85,30 @@ public class ReportDAO {
 	// 신고 목록 (status가 null이면 전체)
 	// WAIT 먼저 ('WAIT' > 'DONE' 이라 DESC면 WAIT가 위로), 그다음 최신순
 	public List<ReportDTO> findList(Connection conn, ReportStatus status) throws SQLException {
+		return findList(conn, status, null);   //현호작성 : 사유 조건 없는 목록은 아래 메서드로
+	}
+
+	// 신고 목록 (status·reasonType 이 null 이면 그 조건은 전체)  //현호작성
+	public List<ReportDTO> findList(Connection conn, ReportStatus status, ReasonType reasonType) throws SQLException {
 
 		String sql = SELECT_JOIN + "WHERE r.del_yn = 'N'";
 		if (status != null) {
 			sql += " AND r.report_status = ?";
+		}
+		if (reasonType != null) {
+			sql += " AND r.reason_type = ?";   //현호작성
 		}
 		sql += " ORDER BY r.report_status DESC, r.report_id DESC";
 
 		List<ReportDTO> list = new ArrayList<>();
 
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			int idx = 1;   //현호작성 : 조건 개수에 따라 ? 번호가 달라짐
 			if (status != null) {
-				ps.setString(1, status.name());
+				ps.setString(idx++, status.name());
+			}
+			if (reasonType != null) {
+				ps.setString(idx++, reasonType.name());   //현호작성
 			}
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
