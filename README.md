@@ -293,4 +293,6 @@ UPDATE member SET member_role = 'ADMIN' WHERE member_id = '가입한아이디';
 ---
 
 ## 📸 시연 화면
-(추후 스크린샷 추가 예정)
+<img width="1831" height="1301" alt="image" src="https://github.com/user-attachments/assets/3257ee70-efe2-416c-a139-5d761ea7e867" />
+<img width="1770" height="1304" alt="image" src="https://github.com/user-attachments/assets/2c72bd7d-05cf-4a65-9f7e-a03f792b782e" />
+
