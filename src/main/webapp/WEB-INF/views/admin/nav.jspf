@@ -1,0 +1,22 @@
+<%@ page pageEncoding="UTF-8" %>
+<%--
+	관리자 왼쪽 메뉴 (현호작성)
+	include 하기 전에 변수 1개를 만든다 :  String adminMenu  (main / lecture / category / tag / suggest / access / a11y / member / notice / report)
+--%>
+<%-- 관리자 표의 수정·삭제 버튼 모양 (board.css 5-1, 성환 추가) --%>
+<link rel="stylesheet" href="<%= ctx %>/css/board.css">
+<nav class="my-nav" aria-label="관리자 메뉴">
+	<h2>관리자</h2>
+	<ul>
+		<li><a href="<%= ctx %>/admin"<%= "main".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>대시보드</a></li>
+		<li><a href="<%= ctx %>/admin/lecture/list"<%= "lecture".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>강의 관리</a></li>
+		<li><a href="<%= ctx %>/admin/category/list"<%= "category".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>분류 관리</a></li>
+		<li><a href="<%= ctx %>/admin/tag/list"<%= "tag".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>태그 관리</a></li>
+		<li><a href="<%= ctx %>/admin/suggest/list"<%= "suggest".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>강의 추천 검토</a></li>
+		<li><a href="<%= ctx %>/admin/access/list"<%= "access".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>자막·수어 확인</a></li>
+		<li><a href="<%= ctx %>/admin/a11y/list"<%= "a11y".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>접근성 점검</a></li>
+		<li><a href="<%= ctx %>/admin/member/list"<%= "member".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>회원 관리</a></li>
+		<li><a href="<%= ctx %>/admin/notice/list"<%= "notice".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>공지사항 관리</a></li>
+		<li><a href="<%= ctx %>/admin/report/list"<%= "report".equals(adminMenu) ? " aria-current=\"page\"" : "" %>>신고 처리</a></li>
+	</ul>
+</nav>

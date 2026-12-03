@@ -1,0 +1,242 @@
+@charset "UTF-8";
+/* =====================================================================
+   강의 화면 스타일 (현호작성) — 강의 목록 · 자체제작 · 상세 · 자막·수어 강의
+   강의 카드(.lec-card)·빈 화면(.empty-box)은 main.css 것을 같이 쓴다
+   1. 화면 머리   2. 검색 조건   3. 칩·정렬   4. 강의 카드 목록   5. 뱃지
+   6. 페이지 번호   7. 강의 상세   8. 리뷰   9. 고대비   10. 반응형
+   ===================================================================== */
+
+/* ---------- 1. 화면 머리 ---------- */
+.page-head { padding: 36px 0 8px; }
+.page-kicker { color: var(--primary); font-size: .875rem; font-weight: 700; }
+.page-title { margin-top: 4px; font-size: 1.875rem; font-weight: 800; letter-spacing: -.02em; }
+.page-desc { margin-top: 6px; color: var(--text-muted); font-size: .9375rem; }
+
+/* ---------- 2. 검색 조건 ---------- */
+.lec-filter {
+	display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+	margin-top: 22px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius);
+	background: var(--bg-gray);
+}
+.lf-field { display: flex; flex-direction: column; gap: 4px; }
+.lf-field label { font-size: .8125rem; font-weight: 600; color: var(--text-sub); }
+.lf-field select, .lf-field input {
+	height: 42px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+	background: #fff; font-size: .9375rem;
+}
+.lf-field select:disabled { background: #eef0f2; color: #8a8f96; }
+.lf-keyword { flex: 1 1 220px; min-width: 0; }   /* min-width 0 : 칸이 많아도 검색 버튼과 한 줄에 들어가게 */
+.lf-keyword .lf-row { display: flex; gap: 6px; }
+.lf-keyword select { flex: none; }
+.lf-keyword input { flex: 1; min-width: 0; }
+.lec-filter .btn { height: 42px; }
+
+/* 왼쪽 필터 + 오른쪽 목록 : 필터는 '강의 N개' 줄 높이부터 목록 옆에 (검색창과 같은 회색 상자, 작게) */
+.lec-layout { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 26px; }
+.lec-main .list-tools { margin-top: 0; }
+.lec-side {
+	position: sticky; top: 16px; padding: 14px 14px 16px;
+	border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-gray);
+}
+.side-title { padding-bottom: 8px; border-bottom: 1px solid var(--line-strong); color: var(--text-sub); font-size: .8125rem; font-weight: 800; }
+.side-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 12px 0 10px; border: 0; border-bottom: 1px solid var(--line); }
+.side-group legend { float: left; width: 100%; margin-bottom: 2px; padding: 0; font-size: .8125rem; font-weight: 700; }
+.side-check { display: flex; align-items: center; gap: 6px; color: var(--text-sub); font-size: .8125rem; cursor: pointer; }
+.side-check input { flex: none; width: 15px; height: 15px; accent-color: var(--primary); }
+.side-check:has(input:checked) { color: var(--primary); font-weight: 700; }
+.side-check:hover { color: var(--primary); }
+.side-apply { width: 100%; height: 34px; margin-top: 12px; font-size: .8125rem; }
+
+/* 선택한 조건 태그 줄 (왼쪽 태그 · 오른쪽 초기화) */
+.lf-tags {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+	flex: 1 1 100%; padding-top: 14px; border-top: 1px dashed var(--line-strong);
+}
+.lf-tags-title { flex: none; color: var(--text-sub); font-size: .8125rem; font-weight: 700; }
+.lf-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.lf-tag {
+	display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 12px;
+	border: 1px solid var(--primary); border-radius: 999px; background: var(--primary-light);
+	color: var(--primary); font-size: .8125rem; font-weight: 700;
+}
+.lf-tag:hover { background: #fff; }
+.lf-tag-x { font-size: 1rem; line-height: 1; }
+.lf-tags-empty { color: var(--text-muted); font-size: .8125rem; }
+.lf-reset {
+	display: inline-flex; align-items: center; gap: 5px; height: 30px; margin-left: auto; padding: 0 12px;
+	border: 1px solid var(--line-strong); border-radius: 999px; background: #fff;
+	color: var(--text-sub); font-size: .8125rem; font-weight: 600;
+}
+.lf-reset:hover { border-color: var(--text-sub); color: var(--text); }
+
+/* ---------- 3. 칩 · 정렬 ---------- */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chip {
+	display: inline-flex; align-items: center; height: 34px; padding: 0 14px;
+	border: 1px solid var(--line-strong); border-radius: 999px; background: #fff;
+	color: var(--text-sub); font-size: .875rem; font-weight: 600;
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.chip[aria-current="page"], .chip.on { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+.list-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 26px 0 14px; }
+.list-count { font-size: .9375rem; color: var(--text-sub); }
+.list-count strong { color: var(--primary); }
+.sort-links { display: flex; gap: 4px; }
+.sort-links a { padding: 4px 10px; border-radius: var(--radius-sm); color: var(--text-muted); font-size: .875rem; }
+.sort-links a:hover { color: var(--text); }
+.sort-links a[aria-current="true"] { color: var(--text); font-weight: 700; background: var(--bg-gray); }
+
+/* ---------- 4. 강의 카드 목록 (main.css .lec-card 를 칸으로 나열) ---------- */
+.lec-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.lec-flags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 20px; }
+
+/* ---------- 5. 뱃지 (색만으로 구분하지 않도록 항상 글자를 같이 쓴다) ---------- */
+.badge {
+	display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px;
+	border-radius: 4px; font-size: .75rem; font-weight: 700; line-height: 1;
+	background: var(--bg-gray); color: var(--text-sub); border: 1px solid var(--line);
+}
+.badge-hot { background: #fde8ef; color: #b4235f; border-color: #f6c3d5; }
+.badge-new { background: #e8f0fe; color: #1f4fb8; border-color: #c4d6fb; }
+.badge-own { background: var(--primary-light); color: var(--primary); border-color: #bfe5cf; }
+.badge-acc { background: #efeafb; color: #5b3fb5; border-color: #d8cdf5; }
+.badge-human { background: #fff1e3; color: #a84d06; border-color: #f7d3ad; }
+
+/* ---------- 6. 페이지 번호 ---------- */
+.paging { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 36px; }
+.paging > a, .paging > span {   /* 바로 아래 칸만 (안쪽 화살표·sr-only span 에는 상자가 안 생기게) */
+	display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px;
+	border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: .9375rem; color: var(--text-sub);
+}
+.paging a:hover { border-color: var(--primary); color: var(--primary); }
+.paging [aria-current="page"] { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 700; }
+
+/* ---------- 7. 강의 상세 ---------- */
+.breadcrumb { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 26px; color: var(--text-muted); font-size: .875rem; }
+.breadcrumb li + li::before { content: "›"; margin-right: 6px; color: #a3a8ae; }
+.breadcrumb a:hover { color: var(--primary); text-decoration: underline; }
+
+.lec-detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; margin-top: 14px; }
+.ld-title { font-size: 1.875rem; font-weight: 800; line-height: 1.3; letter-spacing: -.02em; }
+.ld-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ld-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; color: var(--text-sub); font-size: .9375rem; }
+.ld-meta strong { color: var(--text); }
+
+.ld-player {
+	position: relative; margin-top: 20px; border-radius: var(--radius); overflow: hidden;
+	background: #111; aspect-ratio: 16 / 9;
+}
+.ld-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ld-outlink {
+	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+	height: 100%; padding: 24px; color: #fff; text-align: center;
+}
+.ld-outlink p { opacity: .85; font-size: .9375rem; }
+
+.ld-section { margin-top: 36px; }
+.ld-section h2 { font-size: 1.25rem; font-weight: 800; }
+.ld-intro { margin-top: 10px; color: var(--text-sub); line-height: 1.8; white-space: normal; }
+.ld-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ld-tags a { padding: 4px 12px; border-radius: 999px; background: var(--accent-light); color: var(--accent); font-size: .875rem; font-weight: 600; }
+.ld-tags a:hover { text-decoration: underline; }
+.ld-access { display: grid; gap: 8px; margin-top: 12px; }
+.ld-access li { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+
+/* 오른쪽 상자 (찜·원본 링크) */
+.ld-side { display: flex; flex-direction: column; gap: 16px; }
+.ld-box { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.ld-box h2 { font-size: 1rem; font-weight: 800; }
+.ld-box .btn { width: 100%; margin-top: 12px; }
+.ld-box p { margin-top: 6px; color: var(--text-muted); font-size: .875rem; }
+.ld-box form { margin: 0; }
+.ld-fav-folder { display: flex; gap: 6px; margin-top: 10px; }
+.ld-fav-folder select { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: #fff; }
+.ld-fav-folder .btn { width: auto; margin-top: 0; height: 40px; }
+.btn-fav[aria-pressed="true"] { border-color: #e0457b; color: #c2185b; }
+.ld-rating { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+.ld-rating strong { font-size: 2rem; font-weight: 800; }
+.stars { color: #f5a623; letter-spacing: 1px; }
+
+.flash { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius-sm); font-size: .9375rem; }
+.flash-error { background: #fdecec; color: #b42318; border: 1px solid #f5c2c0; }
+.flash-ok { background: var(--primary-light); color: var(--primary); border: 1px solid #bfe5cf; }
+
+/* ---------- 8. 리뷰 ---------- */
+.rv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.rv-form { margin-top: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-gray); }
+.rv-form fieldset { margin: 0; padding: 0; border: 0; }
+.rv-form legend { font-weight: 700; font-size: .9375rem; }
+.rv-stars { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rv-stars label {
+	display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+	border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-size: .875rem; cursor: pointer;
+}
+.rv-stars input:checked + span { font-weight: 800; color: var(--primary); }
+.rv-form textarea {
+	width: 100%; min-height: 96px; margin-top: 10px; padding: 12px;
+	border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: #fff; resize: vertical;
+}
+.rv-form .rv-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.rv-login { margin-top: 14px; padding: 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius); text-align: center; color: var(--text-muted); }
+.rv-login a { color: var(--accent); font-weight: 700; text-decoration: underline; }
+
+.rv-list { margin-top: 16px; border-top: 1px solid var(--line); }
+.rv-item { padding: 16px 4px; border-bottom: 1px solid var(--line); }
+.rv-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .875rem; color: var(--text-muted); }
+.rv-item-head strong { color: var(--text); font-size: .9375rem; }
+.rv-content { margin-top: 8px; color: var(--text-sub); white-space: normal; }
+.rv-item-foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.rv-item-foot form { margin: 0; }
+.rv-like { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .8125rem; }
+.rv-like[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+/* 좋아요 엄지 아이콘 : 누른 상태면 손 부분을 채운다 */
+.rv-thumb { flex: 0 0 auto; }
+.rv-like[aria-pressed="true"] .rv-thumb-hand { fill: currentColor; fill-opacity: .2; }
+button.rv-like:hover { border-color: var(--primary); color: var(--primary); }
+.rv-like-count { display: inline-flex; align-items: center; gap: 4px; }
+.rv-del { color: var(--text-muted); font-size: .8125rem; text-decoration: underline; }
+
+/* ---------- 9. 고대비 ---------- */
+html.high-contrast .lec-filter,
+html.high-contrast .lec-side,
+html.high-contrast .lf-field select,
+html.high-contrast .lf-field input,
+html.high-contrast .chip,
+html.high-contrast .lf-tag,
+html.high-contrast .lf-reset,
+html.high-contrast .badge,
+html.high-contrast .paging a,
+html.high-contrast .ld-box,
+html.high-contrast .ld-access li,
+html.high-contrast .rv-form,
+html.high-contrast .rv-form textarea,
+html.high-contrast .rv-stars label,
+html.high-contrast .ld-fav-folder select { background: #000; color: #fff; border-color: #888; }
+html.high-contrast .chip[aria-current="page"],
+html.high-contrast .paging [aria-current="page"] { background: var(--primary); color: #000; }
+html.high-contrast .ld-tags a { background: #000; color: var(--accent); border: 1px solid var(--accent); }
+
+/* ---------- 10. 반응형 ---------- */
+@media (max-width: 1100px) {
+	.lec-grid { grid-template-columns: repeat(3, 1fr); }
+	.lec-detail { grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; }
+}
+@media (max-width: 860px) {
+	.page-title { font-size: 1.5rem; }
+	.lec-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+	.lec-detail { grid-template-columns: 1fr; }
+	.ld-title { font-size: 1.5rem; }
+	.lf-field { flex: 1 1 140px; }
+	.lf-field select, .lf-field input { width: 100%; }
+	/* 왼쪽 필터는 목록 위로 올리고, 항목은 가로로 늘어놓는다 */
+	.lec-layout { grid-template-columns: 1fr; gap: 16px; }
+	.lec-side { position: static; }
+	.side-group { flex-direction: row; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0; }
+}
+@media (max-width: 480px) {
+	.lec-grid { grid-template-columns: 1fr; }
+	.lec-filter { padding: 14px; }
+	.lec-filter .btn { flex: 1 1 100%; }
+	.list-tools { flex-direction: column; align-items: flex-start; }
+}
