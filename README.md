@@ -11,15 +11,14 @@ https://github.com/HyeonHo41/MODO_Learn
 ## 📌 프로젝트 소개
 모두의 강의실은 EBS · 유튜브 · K-MOOC 등에 흩어진 무료 강의를 **학교급 → 학년 → 과목** 기준으로 한곳에 모으고,
 별점·리뷰와 뱃지로 좋은 강의를 쉽게 고를 수 있게 만든 **JSP 기반 강의 큐레이션 웹 서비스**입니다.
-사용자가 좋은 강의를 직접 추천하면 관리자가 승인해 게시하고, 부족한 부분은 팀이 만든 자체제작 강의와 PDF 학습 자료로 채웁니다.
+사용자가 좋은 강의를 직접 추천하면 관리자가 승인해 게시하고, 부족한 부분은 팀이 만든 자체제작 강의로 채웁니다.
 
-기획 단계에서 확정한 **기능 37개**에 더해, 강의를 "모아서 보여 주는" 데서 끝나지 않도록 **창의성 기능 3가지**를 추가했습니다.
+강의를 "모아서 보여 주는" 데서 끝나지 않도록, 장애가 있는 학생도 같은 강의를 볼 수 있게 하는 **접근성 기능 2가지**를 더했습니다.
 
-- 🐣 **마스코트 성장 + 퀴즈 · 오답노트** : 시청 완료 · 퀴즈 통과 · 리뷰 · 답변 채택 · 연속 학습으로 경험치를 받아 마스코트가 알 → 아기 → 학생 → 졸업생으로 자랍니다.
-- 👀 **시각장애인 접근성** : 글자 크기 · 고대비 · 읽어주기(TTS) · 움직임 끄기를 회원별로 저장해 모든 화면에 적용하고, KWCAG 2.2 점검 항목을 DB로 관리합니다.
-- 👂 **청각장애인 자막 · 수어 뱃지** : 강의별 자막(언어 · 사람/자동) · 수어 · 음성해설 정보를 뱃지와 필터로 보여 주고, 자막이 있는 강의는 자막을 켠 채로 재생합니다.
+- 👀 **시각장애인 접근성** : 글자 크기 · 고대비 · 움직임 끄기를 회원별로 저장해 모든 화면에 적용하고, KWCAG 2.2 점검 항목과 화면별 점검 결과를 DB로 관리합니다.
+- 👂 **청각장애인 자막 · 수어 뱃지** : 강의별 자막(언어 · 사람/자동) · 수어 · 음성해설 정보를 뱃지와 목록으로 보여 주고, 자막이 있는 유튜브 강의는 자막을 켠 채로 재생합니다.
 
-화면은 JSP, 요청 흐름은 Servlet, 업무 규칙과 DB는 Service · DAO가 담당하는 **MVC(Model 2) 구조**로 구현했습니다.
+화면은 JSP, 요청 흐름은 Servlet, 업무 규칙과 DB는 Service · DAO가 담당하는 **MVC(Model 2) 구조**를 기능(패키지)마다 나눠 구현했습니다.
 
 ### 🌏 SDG 4 연계
 | 세부 목표 | 내용 | 모두의 강의실의 기여 |
@@ -30,16 +29,16 @@ https://github.com/HyeonHo41/MODO_Learn
 ---
 
 ## 🗓 개발 기간
-- 2026.11.17 ~ 2026.12.02 
+- 2026.10.27 ~ 2026.12.14 (7주)
 
 ---
 
 ## 👥 개발 인원
 총 3명 (팀 프로젝트)
 
-- 김현호 : 강의 탐색 · 회원 참여 · 강의 추천 · 메인 · 창의성 기능(마스코트 · 퀴즈 · 접근성 · 자막) · 공통 모듈
-- 김재관 : 로그인 · 관리자 기능
-- 김성환 : Q&A · 고객센터
+- 김현호 : 강의 탐색 · 찜 · 리뷰 · 강의 추천 · 메인 · 접근성 · 자막/수어 · 강의 관리(관리자) · 공통 모듈
+- 김재관 : 회원가입 · 로그인 · 로그인 필터
+- 김성환 : Q&A · 고객센터(공지사항 · 링크 오류 신고)
 
 ---
 
@@ -47,22 +46,23 @@ https://github.com/HyeonHo41/MODO_Learn
 
 ### Backend
 - Java 21
-- Jakarta Servlet / JSP (Dynamic Web Module 5.0)
-- JDBC (ojdbc11)
+- Jakarta Servlet 6.0 / JSP (어노테이션 `@WebServlet` · `@WebFilter`)
+- JDBC (MySQL Connector/J 8.4)
 - Apache Tomcat 10.1
 
 ### Database
-- Oracle Database 21c XE (테이블 30개 · 시퀀스 19개 · 트리거 30개 · 뷰 5개)
+- MySQL 8.0 (테이블 31개 · 뷰 5개 · 인덱스 20개, 수정일은 `ON UPDATE CURRENT_TIMESTAMP`로 자동 갱신)
 
 ### Frontend
-- HTML5 / CSS3 / JavaScript (fetch API)
-- JSP (스크립틀릿 + 표현식, `Web.h()` 이스케이프)
-- YouTube 공식 임베드 (IFrame Player API) · Web Speech API (읽어주기)
+- HTML5 / CSS3 / JavaScript (프레임워크 없이 직접 작성)
+- JSP (스크립틀릿 + 표현식, 공통 `h()` 이스케이프)
+- YouTube 임베드 (`youtube-nocookie.com`, 자막 자동 켜기 파라미터)
+- localStorage (글자 크기 · 고대비 · 최근 본 강의)
 
 ### Tools
 - GitHub
 - Eclipse (Dynamic Web Project)
-- DBeaver / SQL Developer
+- MySQL Workbench / DBeaver
 
 ---
 
@@ -70,177 +70,150 @@ https://github.com/HyeonHo41/MODO_Learn
 
 ### 🔍 강의 탐색
 - 3단계 분류 목록 (학교급 초 · 중 · 고 → 학년 → 과목) + 페이징
-- 강의 상세 : 설명 · 출처 · 원본 링크 · 별점 · 리뷰를 한 화면에, 유튜브 강의는 사이트 안에서 바로 재생
-- 복합 필터 (뱃지 · 난이도 · 출처 · 태그 · 별점 4점 이상 · 자막/수어) + 정렬 (최신순 · 조회수순 · 별점순)
-- 통합검색 (전체 / 강의 / Q&A / 공지 범위 선택)
-- 최근 본 강의 (쿠키, 최대 3개 · 7일 유지)
-- 조회수 (같은 세션에서 같은 강의는 1번만 증가)
+- 정렬 : 최신순 · 조회수순 · 별점순
+- 통합검색 : **전체 / 강의명 / 태그** 범위 선택
+- 강의 상세 : 설명 · 출처 · 원본 링크 · 태그 · 자막/수어 정보 · 별점 · 리뷰를 한 화면에, 유튜브 강의는 사이트 안에서 바로 재생
+- 조회수 : 강의 상세에 들어갈 때마다 1 증가 (숨김 · 삭제 강의는 증가하지 않고 404)
 - 뱃지 자동 표시 : **인기**(조회수 100 이상 + 평균 별점 4.0 이상) · **NEW**(등록 7일 이내) · **자체제작**
-- 자체제작 강의 메뉴 + PDF 학습 자료 다운로드
+- 자체제작 강의 메뉴
+- 최근 본 강의 : 오른쪽 바로가기에 마우스를 올리거나 Tab으로 들어가면 위아래로 펼쳐지고, 강의 제목 박스 3개를 ▲▼로 넘겨 보기
+  (브라우저에 최대 10개 저장 · 로그인 회원은 아이디별로 따로 저장 · 긴 제목은 "…"으로 줄임)
 
 ### 👤 회원 · 마이페이지
-- 회원가입 (아이디 중복 확인 AJAX, 학교급 · 학년 입력) / 로그인 / 로그아웃
+- 회원가입 (학교급 · 학년 입력, 아이디 · 이메일 중복 확인) / 로그인 / 로그아웃
 - 이용 제한(BLOCKED) 회원 로그인 차단
-- 즐겨찾기 (AJAX 토글) · 내가 쓴 리뷰 · 추천 처리 상태 · 회원정보 수정
-- 별점(1~5) · 리뷰 (1인 1강의 1리뷰), 리뷰 "도움돼요" (1인 1회, 다시 누르면 취소)
+- **찜(폴더 정리)** : 강의 상세에서 ♡를 누르면 아래에서 올라오는 창에서 담을 폴더 선택 (새 폴더를 만들며 바로 담기 가능)
+  - 마이페이지 : 폴더별 찜 목록, 폴더 추가 · 이름 바꾸기 · 삭제, 여러 강의 골라서 폴더 이동, 폴더 전체 비우기
+  - 회원마다 기본 폴더 1개 자동 생성 (이름 변경 · 삭제 불가), 폴더는 최대 20개
+- 별점(1~5) · 리뷰 (1인 1강의 1리뷰, 수정 · 삭제), 리뷰 정렬(최신순 · 도움순)
+- 리뷰 "도움돼요" (1인 1회, 다시 누르면 취소)
+- 마이페이지 메뉴 : 찜한 강의 · 내 리뷰 · 내 강의 추천 · 접근성 설정
 
 ### 💡 강의 추천 · Q&A · 고객센터
-- 강의 추천함 : 링크 · 분류 · 추천 사유 제출 → 관리자 승인 시 강의 목록에 NEW로 게시
-- 중복 링크 검사 (등록된 강의 + 대기 중 추천, 유튜브는 영상 ID로 비교)
-- 추천 처리 상태 (대기 / 승인 / 반려 + 반려 사유)
-- Q&A 게시판 : 질문(학습 / 사이트 이용) · 답변 · 채택 (질문 작성자만, 질문당 1개)
-- 공지사항 · 이벤트 (목록 · 상세 · 이전/다음 글)
+- 강의 추천함 : 링크 · 분류 · 추천 사유 · 자막 정보 제출 → 관리자 승인 시 강의 목록에 게시
+- 중복 링크 검사 (이미 등록된 강의 + 대기 중 추천, 유튜브는 영상 ID로 비교)
+- 추천 처리 상태 (대기 / 승인 / 반려 + 반려 사유), 검토 대기 중인 추천만 수정 · 삭제 가능
+- Q&A 게시판 : 질문 작성 · 수정 · 삭제, 답변 작성 · 삭제 (답변이 달리면 '답변 완료', 모두 지워지면 다시 '답변 대기')
+- 공지사항 · 이벤트 (목록 · 상세)
 - 링크 오류 신고 (삭제 · 비공개 · 분류 오류 등)
 
 ### 🏠 메인 화면
-- 과목 아이콘 슬라이드 (국어 · 수학 · 영어 · 과학 · 사회 · 역사 · 정보 · 음악 · 미술 · 체육)
-- 공지 · 이벤트 배너 자동 슬라이드 (일시정지 가능, 최대 3개)
-- 빠른 강의 찾기 (학교급 · 학년 · 과목 · 강의명)
-- 맞춤 강의 캐러셀 : 로그인 시 "OO님을 위한 맞춤 강의"(가입 학년 + 즐겨찾기 과목), 비로그인 시 인기 강의
-- 학교급별 인기 TOP 5 · 최근 등록 강의 · 자체제작 · 공지 영역
+- 과목 바로가기 (좌우로 넘기기)
+- 맞춤형 강의검색 (학교급 → 학년 → 과목 · 강의명)
+- 강의 탭 : 로그인 시 **내 학년 인기 강의**(학부모 · 교사는 추천 강의) **/ 찜한 강의 / 전체 인기 강의**, 비로그인 시 인기 강의 TOP
+- 강의 카드 좌우 넘기기
 
-### 🐣 마스코트 성장 · 퀴즈 · 오답노트 (창의성 1)
-- 시청 완료 판정 : **서버 시각** 기준으로 영상 길이의 80%가 지나야 인정 (빨리 누르기 방지)
-- 경험치 → 레벨업 (알 → 아기 → 학생 → 졸업생), 레벨업 알림 창
-- 가장 많이 들은 과목에 따라 마스코트 소품(코스튬)이 달라짐 → 사람마다 다른 모습
-- 3일 연속 학습 보너스
-- 자체제작 단원 퀴즈 서버 채점, 틀린 문제는 오답노트에 저장
-- 오답노트에서 관련 강의의 **해당 구간(초 단위)으로 바로 이동** → 강의 → 퀴즈 → 오답 → 다시 강의의 학습 순환
+### 👀 시각장애인 접근성
+- 접근성 설정 : 글자 크기(보통 · 크게 · 아주 크게) · 고대비 · 움직임 끄기 · 자막 자동 켜기(먼저 켤 자막 언어)
+- 상단 바의 글자 크기 · 고대비 버튼 : 비회원은 브라우저에, 회원은 DB에도 저장 → 다른 기기에서도 같은 설정
+- `A11yFilter`가 회원 설정을 세션에 올려 두고 모든 화면(`<html>` 클래스)에 자동 적용
+- 키보드만으로 모든 기능 사용 (선택 창 안 Tab 순환 · Esc 닫기 · 닫은 뒤 원래 버튼으로 초점 복귀), 운영체제의 "동작 줄이기" 설정도 따름
+- 관리자 접근성 점검 : KWCAG 2.2 점검 항목 33개를 DB로 관리하고 화면별 점검 결과(통과 · 미흡 · 해당 없음)와 원칙별 통계를 기록 (접근성을 "했다"가 아니라 "증명")
 
-### 👀 시각장애인 접근성 (창의성 2)
-- 접근성 설정 : 글자 크기(보통 · 크게 · 아주 크게) · 고대비 · 읽어주기(속도 0.5~2.0배) · 움직임 끄기
-- 회원은 DB, 비회원은 쿠키에 저장 → 필터가 모든 화면에 자동 적용
-- 마스코트 이미지마다 대체 텍스트(스크린리더가 읽는 문장)
-- 관리자 접근성 관리 : KWCAG 2.2 점검 항목 33개를 DB로 관리하고 화면별 점검 결과 기록 (접근성을 "했다"가 아니라 "증명")
-
-### 👂 청각장애인 자막 · 수어 뱃지 (창의성 3)
+### 👂 청각장애인 자막 · 수어 뱃지
 - 강의별 자막(한국어 · 영어 · 베트남어 · 중국어 · 일본어 / 사람 · 자동) · 수어 · 음성해설 정보
-- CC · 수어 뱃지와 목록 필터
-- 자막 자동 켜기 설정 시 자막이 켜진 채로 재생 (`cc_load_policy`, 선택한 자막 언어)
-- 추천할 때 자막 정보 입력 → 관리자가 확인(검증) 후 뱃지 표시
+- CC · 수어 · 음성해설 뱃지, 자막 · 수어 강의만 모아 보는 목록
+- 자막 자동 켜기를 설정하면 자막이 켜진 채로 재생 (`cc_load_policy`, 선택한 자막 언어)
+- 추천할 때 자막 정보 입력 → 관리자가 확인(검증)한 정보만 뱃지로 표시
 
 ### 🛠 관리자
-- 관리자 대시보드 (승인 대기 추천 · 미처리 신고 · 신규 회원 · 강의 수 · 자막 확인 대기)
-- 회원 관리 (검색, 이용 제한 / 해제)
-- 강의 관리 (등록 · 수정 · 삭제 · 숨김, 태그 · 자체제작 지정, 유튜브 ID 자동 추출, PDF 업로드)
-- 강의 추천 승인 / 반려 (트랜잭션 : 강의 등록 + 추천 상태 변경)
-- 링크 오류 신고 처리 (링크 수정 / 강의 숨김 / 문제없음)
-- 공지 관리 (배너 최대 3개 · 상단 고정)
-- 퀴즈 관리 (퀴즈 · 문항 등록, 공개 설정)
-- 접근성 관리 (자막 정보 확인, KWCAG 점검 기록)
-
----
-
-## 🌱 창의성 기능 정리
-
-### 경험치 규칙 (`exp_rule`)
-| 행동 | 경험치 | 하루 한도 | 부정 방지 규칙 |
-|---|---|---|---|
-| 강의 시청 완료 | +10 | 10회 | 영상 길이의 80% 경과(서버 시각) · 같은 강의는 하루 1번 |
-| 퀴즈 통과 | +30 | - | 같은 퀴즈는 처음 통과할 때 1번만 |
-| 리뷰 작성 | +5 | 3회 | 리뷰 1개당 1번 |
-| 3일 연속 학습 | +15 | 1회 | 시청 완료나 퀴즈 응시를 3일 연속 할 때마다 |
-| Q&A 답변 채택 | +20 | - | 내 답변이 채택되면 (가르치는 행동에 보상) |
-
-### 마스코트 레벨 (`mascot_level`)
-| 레벨 | 이름 | 필요 누적 경험치 |
-|---|---|---|
-| Lv1 | 🥚 알 | 0 |
-| Lv2 | 🐣 아기 | 100 |
-| Lv3 | 🎒 학생 | 300 |
-| Lv4 | 🎓 졸업생 | 700 |
-
-- 경험치 규칙과 레벨 기준은 코드가 아니라 **DB 표로 관리**해, 기준을 바꿀 때 표만 고치면 됩니다.
-- 하루 1번 · 같은 대상 1번 같은 규칙은 Java 검사와 함께 **`exp_log` UNIQUE 제약**으로 한 번 더 막습니다.
-- 시연할 때는 `app.properties`의 `watch.ratio`를 `0.01`로 낮추면 시청 완료가 바로 인정됩니다.
+- 강의 관리 (등록 · 수정 · 삭제 · 숨김, 출처 · 난이도 지정, 출처를 '자체제작'으로 고르면 자체제작 뱃지, 유튜브 영상 ID 자동 추출)
+- 분류 관리 (학교급 · 학년 · 과목, 학교급 · 학년 없이 과목만 있는 분류도 가능)
+- 태그 관리 (태그 등록 · 수정 · 삭제, 강의별 태그 지정)
+- 강의 추천 검토 : 승인 / 반려 (승인은 트랜잭션 : 강의 등록 + 태그 + 자막 정보 + 추천 상태 변경)
+- 자막 · 수어 정보 확인
+- 접근성 점검 (KWCAG 2.2)
+- 공지사항 관리 (등록 · 수정 · 삭제)
+- 링크 오류 신고 처리
 
 ---
 
 ## 💡 핵심 구현 포인트
 
-- **MVC 분리** : View(JSP)는 request 속성만 출력, Controller(Servlet)는 파라미터 검사 → DAO/Service 호출 → forward · redirect · JSON, Model(Service · DAO)이 SQL과 업무 규칙 담당
-- **트랜잭션 관리** : `DBUtil.tx()` 하나로 연결 → 자동 커밋 끄기 → 작업 → 커밋 / 실패 시 롤백 (추천 승인, 퀴즈 채점, 경험치 지급 등)
-- **Service 계층** : `MemberService` · `CommunityService`(리뷰 · 채택) · `StudyService`(시청 완료 · 퀴즈 채점) · `LectureService`(강의 저장 · 추천 승인 · 신고 처리) · `ExpService`(경험치 · 레벨업)
-- **예외 처리** : 업무 규칙 위반은 `AppException`(화면 안내 문구), DB 오류는 `DbException`(중복 ORA-00001 구분) → 500 대신 안내 문구, 그 밖의 오류는 공통 `error.jsp` (AJAX면 JSON)
-- **PRG 패턴** : POST 처리 후 항상 redirect → 새로고침해도 중복 저장되지 않음
-- **이중 안전장치** : Java 검증 + DB 제약조건 (CHECK · UNIQUE · FK), 입력 길이는 `VARCHAR2(n CHAR)`에 맞춰 서버에서 먼저 검사
-- **소프트 삭제** : 모든 테이블에 `del_yn` · `reg_date` · `mod_date`, 수정일은 트리거가 자동 갱신
+- **기능별 MVC 패키지** : `com.modo.<기능>.{controller, dao, dto, service}` — 기능 하나를 고칠 때 그 패키지만 보면 됨
+- **Controller** : `@WebServlet("/기능/*")` 하나가 `getPathInfo()` switch로 목록 · 상세 · 등록 · 수정 · 삭제를 나눠 처리 (GET → forward, POST → redirect)
+- **Service가 Connection 관리** : Service에서 `try-with-resources`로 연결을 열고 DAO 메서드에 `conn`을 넘겨 줌 → 여러 DAO 작업을 한 트랜잭션으로 묶기 쉬움
+- **트랜잭션** : `setAutoCommit(false)` → 작업 → `commit()`, 실패하면 `DBUtil.rollback()` (추천 승인, 찜 폴더 삭제 · 이동, 리뷰 작성, 태그 지정, Q&A 답변, 신고 접수 등)
+  - 다른 Service의 작업도 같은 `conn`을 받아 한 트랜잭션에 참여 (`TagService.saveLectureTags`, `LectureAccessService.saveFromSuggestion`)
+- **예외 처리** : 업무 규칙 위반은 `ModoException`(화면 안내 문구), 없는 주소 · 볼 수 없는 강의는 공통 404 화면
+- **PRG 패턴** : POST 처리 후 항상 redirect (`?done=` 안내 문구) → 새로고침해도 중복 저장되지 않음
+- **이중 안전장치** : Java 검증 + DB 제약조건 (CHECK · UNIQUE · FK)
+- **소프트 삭제** : 모든 테이블에 `del_yn` · `reg_date` · `mod_date`, 지웠던 찜 · 태그 · 리뷰를 다시 추가하면 새로 만들지 않고 되살림 (`ON DUPLICATE KEY UPDATE`)
+- **Enum으로 코드값 관리** : 학교급 · 출처 · 난이도 · 검색 범위 · 자막 언어 · 신고 사유 등을 Enum으로 두어 오타 · 잘못된 값 차단
 - **보안**
-  - SHA-256 비밀번호, PreparedStatement(SQL 인젝션 방지), 출력 escape(XSS 방지)
-  - 로그인 시 기존 세션 무효화(세션 고정 방지), 세션 쿠키 HttpOnly, SameSite=Lax(CSRF 완화)
-  - JSP는 `WEB-INF` 아래에 두어 직접 접근 차단
-  - PDF 업로드는 확장자 + 파일 앞 4바이트(`%PDF`) 확인, 최대 10MB, 서버에는 UUID 이름으로 저장
+  - SHA-256 비밀번호, PreparedStatement(SQL 인젝션 방지), 출력 이스케이프 `h()`(XSS 방지)
+  - 로그인 성공 시 세션 ID 교체(`changeSessionId`, 세션 고정 방지), 로그아웃은 POST
+  - JSP는 `WEB-INF/views` 아래에 두어 주소로 직접 접근 차단
+  - `LoginFilter`가 `/mypage/*`는 로그인, `/admin/*`는 관리자 권한까지 확인
 
 ### 요청 처리 흐름
 ```
-브라우저 ─(GET/POST)─▶ [필터 3개] ─▶ Servlet ─▶ Service ─▶ DAO ─▶ Oracle
-                       ① EncodingFilter (UTF-8 + 접근성 설정 주입)
-                       ② LoginFilter    (회원 전용 주소)
-                       ③ AdminFilter    (/admin/*, 관리자 메뉴 숫자)
+브라우저 ─(GET/POST)─▶ [필터 3개] ─▶ Controller ─▶ Service ─▶ DAO ─▶ MySQL
+                       ① EncodingFilter (요청 · 응답 UTF-8)
+                       ② A11yFilter     (회원 접근성 설정을 세션에 올림)
+                       ③ LoginFilter    (/mypage/* 로그인, /admin/* 관리자)
 ```
 
 ---
 
 ## 🧩 팀원별 담당 기능
 
-### 🔐 김재관 — 로그인 · 관리자
-- 회원가입 (아이디 중복 확인), 로그인 / 로그아웃, 이용 제한 회원 차단
-- 관리자 대시보드, 회원 관리 (이용 제한 / 해제)
-- 강의 관리 (등록 · 수정 · 삭제 · 숨김, PDF 업로드), 강의 추천 승인 / 반려
-- 링크 오류 신고 처리, 공지 관리, 퀴즈 관리, 접근성 관리 (자막 확인 · KWCAG 점검)
-- 공통 : LoginFilter, AdminFilter, LoginUser(로그인 세션)
+### 🔐 김재관 — 회원가입 · 로그인
+- 회원가입 (학교급 · 학년, 아이디 · 이메일 중복 확인), 로그인 / 로그아웃
+- 이용 제한(BLOCKED) 회원 로그인 차단
+- 공통 : LoginFilter, LoginUser(로그인 세션 정보)
 
 ### 💬 김성환 — Q&A · 고객센터
-- Q&A 목록 · 상세 · 질문 작성 · 삭제
-- 답변 작성 · 채택 (채택 시 답변자 경험치 지급 연동)
-- 공지사항 · 이벤트 목록 · 상세
-- 링크 오류 신고 접수 (강의 상세의 신고 창)
+- Q&A 목록 · 상세 · 질문 작성 · 수정 · 삭제
+- 답변 작성 · 삭제 (답변이 달리면 질문 상태를 '답변 완료'로)
+- 공지사항 · 이벤트 목록 · 상세, 공지사항 관리(관리자)
+- 링크 오류 신고 접수, 신고 처리(관리자)
 
-### 📚 김현호 — 강의 탐색 · 회원 참여 · 메인 · 창의성 기능 · 공통
-- 3단계 분류 목록, 강의 상세 · 영상 재생, 필터 · 정렬, 통합검색, 최근 본 강의, 뱃지, 자체제작 메뉴
-- 즐겨찾기, 별점 · 리뷰 · 도움돼요, 마이페이지 (즐겨찾기 · 내 리뷰 · 추천 상태 · 회원정보 수정)
-- 강의 추천함, 중복 링크 검사
-- 메인 화면 (과목 아이콘 · 배너 · 빠른 찾기 · 맞춤 강의 · 인기/최신)
-- 마스코트 성장, 시청 완료 판정, 퀴즈 · 오답노트, 접근성 설정, 자막 · 수어 뱃지
-- 공통 : DBUtil(+tx), BaseServlet, Web · Html(이스케이프 · 강의 카드 · 페이지 번호), EncodingFilter, header · footer, style.css, common.js, DB 스크립트
+### 📚 김현호 — 강의 · 회원 참여 · 메인 · 접근성 · 공통
+- 3단계 분류 목록, 강의 상세 · 영상 재생, 정렬, 통합검색, 뱃지, 자체제작 메뉴, 최근 본 강의
+- 찜(폴더 정리), 별점 · 리뷰 · 도움돼요, 마이페이지 (찜 · 내 리뷰 · 내 강의 추천 · 접근성 설정)
+- 강의 추천함, 중복 링크 검사, 추천 승인 · 반려(관리자)
+- 메인 화면 (과목 바로가기 · 맞춤형 강의검색 · 강의 탭)
+- 시각장애인 접근성 (설정 · A11yFilter · KWCAG 점검), 청각장애인 자막 · 수어 뱃지
+- 관리자 : 강의 · 분류 · 태그 관리, 자막 · 수어 확인
+- 공통 : DBUtil, YoutubeUtil, EncodingFilter, Enum, header · footer, 404 화면, CSS · JS, DB 스크립트
 
 ---
 
 ## 🗂 프로젝트 구조
 ```
 MODO_Learn/
-├─ sql/
-│   ├─ 00_계정생성_SYSTEM으로실행.sql   modo 계정 생성
-│   ├─ 01_모두의강의실_DB_v2_Oracle.sql 기본 테이블 14개 + 샘플 데이터
-│   └─ 02_창의성추가.sql                창의성 테이블 16개 + 샘플 데이터
-├─ src/main/java/
-│   ├─ app.properties                  DB 접속 정보 · 시청 인정 비율 · 업로드 폴더
-│   └─ com/moduedu/
-│       ├─ common/   공통 (AppConfig, DBUtil, BaseServlet, Web, Html, Sha256, YoutubeUtil, Paging ...)
-│       ├─ filter/   EncodingFilter, LoginFilter, AdminFilter
-│       ├─ dto/      record 22개 (Lecture, Member, Review, Quiz, Growth, A11ySetting ...)
-│       ├─ dao/      Lecture · Member · Review · Suggestion · Qna · Notice · Report · Quiz · Growth · Access · Search DAO
-│       ├─ service/  MemberService, CommunityService, StudyService, LectureService, ExpService
-│       └─ web/      Main · Lecture · Search · Member · MyPage · Review · Suggest · Qna · Notice
-│           │        · Report · File · Mascot · Quiz · A11y Servlet
-│           └─ admin/  Admin(대시보드 · 회원 · 신고) · AdminLecture · AdminSuggest · AdminNotice
-│                      · AdminQuiz · AdminAccess Servlet
+├─ src/main/java/com/modo/
+│   ├─ common/      공통 : util(DBUtil · PasswordUtil · YoutubeUtil), filter(Encoding · A11y · Login),
+│   │               exception(ModoException), enums(SchoolLevel · SourceType · Difficulty · YnType)
+│   ├─ main/        메인 화면
+│   ├─ member/      회원가입 · 로그인                                   (김재관)
+│   ├─ lecture/     강의 목록 · 상세 · 검색 · 강의 관리(관리자)
+│   ├─ category/    분류 관리(관리자)
+│   ├─ tag/         태그 관리(관리자)
+│   ├─ favorite/    찜 · 찜 폴더
+│   ├─ review/      별점 · 리뷰 · 도움돼요
+│   ├─ suggestion/  강의 추천 · 추천 검토(관리자)
+│   ├─ a11y/        접근성 설정 · KWCAG 점검(관리자)
+│   ├─ access/      자막 · 수어 · 음성해설 (목록 · 관리자 확인)
+│   ├─ qna/         Q&A                                                 (김성환)
+│   ├─ notice/      공지사항 · 공지 관리(관리자)                         (김성환)
+│   └─ report/      링크 오류 신고 · 신고 처리(관리자)                    (김성환)
+│        └─ 각 기능 폴더 안 : controller / dao / dto / service
 └─ src/main/webapp/
     ├─ index.jsp                 /main 으로 이동
-    ├─ css/style.css             고대비 · 글자 크기 · 움직임 끄기 포함
-    ├─ js/common.js              AJAX · 슬라이드 · 읽어주기 · 시청 판정
-    ├─ img/mascot/*.svg          레벨 4종 + 과목 코스튬 11종
-    ├─ META-INF/context.xml      쿠키 SameSite=Lax
+    ├─ css/  common.css          공통 (헤더 · 푸터 · 버튼 · 선택 창 · 고대비 · 글자 크기 · 움직임 끄기)
+    │        main.css · lecture.css · page.css   메인 / 강의 / 마이페이지 · 관리자 · 회원 화면
+    ├─ js/   common.js           전체 메뉴 · 글자 크기 · 고대비 · 맨 위로 · 최근 본 강의
+    │        main.js · favorite.js              메인 화면 / 찜 폴더 · 선택 창
     └─ WEB-INF/
-        ├─ web.xml               필터 순서, 오류 화면 (400 · 403 · 404 · 405 · 500)
-        ├─ lib/ojdbc11.jar
-        └─ views/                JSP (서블릿을 통해서만 접근)
-            ├─ common/  header · footer · mypageSide · adminMenu (.jspf)
-            ├─ lecture/ search/ member/ mypage/ suggest/ qna/ notice/
-            ├─ mascot/ quiz/ a11y/
-            └─ admin/
+        ├─ web.xml               404 오류 화면 연결 (서블릿 · 필터는 어노테이션으로 등록)
+        ├─ lib/                  mysql-connector-j-8.4.0.jar
+        └─ views/                JSP (컨트롤러를 거쳐서만 접근)
+            ├─ common/  header · footer · paging (.jspf)
+            ├─ main.jsp  lecture/  member/  mypage/  suggest/  qna/  error/
+            └─ admin/   lecture · category · tag · suggest · access · a11y · notice · report
 ```
-- Java 72개 · JSP 36개 (+ 공통 JSPF 4개) · CSS 1개 · JS 1개 · SVG 16개
 
 ---
 
@@ -248,73 +221,78 @@ MODO_Learn/
 
 ```mermaid
 flowchart LR
-    B["🌐 Browser<br/>JSP + common.js"] -->|GET / POST / fetch| F
+    B["🌐 Browser<br/>JSP + common.js"] -->|GET / POST| F
 
     subgraph F["Filter Chain"]
         direction TB
-        F1["① Encoding<br/>(UTF-8 + 접근성 설정)"] --> F2["② Login<br/>(회원 전용 주소)"] --> F3["③ Admin<br/>(/admin/*)"]
+        F1["① Encoding<br/>(UTF-8)"] --> F2["② A11y<br/>(접근성 설정)"] --> F3["③ Login<br/>(/mypage/* · /admin/*)"]
     end
 
-    F --> C["Servlet<br/>(Controller)<br/>BaseServlet 상속"]
-    C --> S["Service<br/>업무 규칙 검증"]
-    C -->|단순 조회| D
-    S --> T["DBUtil.tx()<br/>commit / rollback"]
-    T --> E["🐣 ExpService<br/>경험치 · 레벨업"]
-    T --> D["DAO<br/>PreparedStatement"]
-    E --> D
-    D --> O[("Oracle 21c<br/>30 tables · 5 views")]
-    C -->|forward| V["JSP (WEB-INF/views)<br/>Web.h() escape"]
+    F --> C["Controller<br/>@WebServlet<br/>getPathInfo() switch"]
+    C --> S["Service<br/>업무 규칙 검증<br/>Connection · 트랜잭션"]
+    S --> D["DAO<br/>PreparedStatement"]
+    D --> O[("MySQL 8.0<br/>31 tables · 5 views")]
+    C -->|forward| V["JSP (WEB-INF/views)<br/>h() escape"]
 ```
 
 | 계층 | 책임 | **하지 않는 것** |
 |---|---|---|
-| **JSP** (View) | 서블릿이 넘긴 request 속성 출력, 모든 값 `Web.h()` escape | DB 접근, 쿠키 직접 읽기, 업무 판단 |
-| **Servlet** (Controller) | 파라미터 · 형식 · 길이 검사, GET → forward / POST → redirect / AJAX → JSON | SQL, Connection, 트랜잭션 |
-| **Service** (Model) | 여러 SQL을 묶는 트랜잭션, 업무 규칙 (승인 · 채점 · 경험치) | 화면 출력 |
-| **DAO** (Model) | `?` 바인딩 SQL 실행, ResultSet → record 변환 | 업무 판단, 커밋 |
+| **JSP** (View) | 컨트롤러가 넘긴 request 속성 출력, 모든 값 `h()` 이스케이프 | DB 접근, 업무 판단 |
+| **Controller** | 파라미터 · 형식 검사, GET → forward / POST → redirect | SQL, Connection, 트랜잭션 |
+| **Service** (Model) | Connection 열기, 여러 SQL을 묶는 트랜잭션, 업무 규칙 (승인 · 폴더 규칙 · 중복 검사) | 화면 출력 |
+| **DAO** (Model) | `?` 바인딩 SQL 실행, ResultSet → DTO 변환 | 업무 판단, 커밋 |
 
 ---
 
 ## ✨ ERD
-시스템의 데이터베이스 구조를 나타낸 ERD입니다. (테이블 30개 = 기본 14개 + 창의성 16개, 시퀀스 19개, 뷰 5개)
+시스템의 데이터베이스 구조를 나타낸 ERD입니다. (테이블 31개 = 기본 15개 + 창의성 16개, 뷰 5개)
 
 (ERD 이미지 첨부)
 
 | 담당 | 테이블 |
 |---|---|
-| 팀원 김재관 | users, a11y_guide, a11y_check |
+| 팀원 김재관 | member |
 | 팀원 김성환 | question, answer, notice, report |
-| 팀원 김현호 | category, lecture, tag, lecture_tag, lecture_file, favorite, review, review_like, suggestion, mascot_level, mascot_costume, user_growth, exp_rule, exp_log, watch_log, level_history, quiz, quiz_item, quiz_result, quiz_answer, wrong_note, a11y_setting, lecture_access |
+| 팀원 김현호 | category, lecture, tag, lecture_tag, favorite_folder, favorite, review, review_like, suggestion, a11y_setting, a11y_guide, a11y_check, lecture_access |
+| 설계만 (이번 범위에서 구현하지 않음) | lecture_file, mascot_level, mascot_costume, member_growth, exp_rule, exp_log, watch_log, level_history, quiz, quiz_item, quiz_result, quiz_answer, wrong_note |
 
-| 뷰 | 내용 |
-|---|---|
-| lecture_summary | 강의 + 분류 + 평균 별점 + 인기 · NEW 여부 + 영상 길이 |
-| question_summary | 질문 + 작성자 이름 · 분류 · 답변 수 |
-| growth_summary | 회원 경험치 · 레벨 · 코스튬 · 다음 레벨까지 진행률 · 연속 학습 일수 |
-| quiz_summary | 퀴즈 + 분류 · 통과 점수 · 문항 수 |
-| lecture_access_summary | 강의별 자막 · 수어 · 음성해설 뱃지 |
+| 뷰 | 내용 | 사용 |
+|---|---|---|
+| lecture_summary | 강의 + 분류 + 평균 별점 · 리뷰 수 + 인기 · NEW 여부 | 강의 목록 · 상세 · 메인 |
+| question_summary | 질문 + 작성자 이름 · 분류 · 답변 수 | Q&A |
+| lecture_access_summary | 강의별 자막 · 수어 · 음성해설 뱃지 | 자막 · 수어 |
+| growth_summary | 회원 경험치 · 레벨 · 진행률 | 설계만 |
+| quiz_summary | 퀴즈 + 분류 · 통과 점수 · 문항 수 | 설계만 |
 
 ---
 
 ## ▶ 실행 방법
 
-1. **DB 계정 만들기** — SQL Developer / DBeaver에서 **SYSTEM** 계정으로 `localhost:1521/XEPDB1`에 접속해 `sql/00_계정생성_SYSTEM으로실행.sql`을 실행합니다. (`modo` 계정 생성)
-2. **테이블 · 샘플 데이터** — `modo` 계정으로 접속해 `01_모두의강의실_DB_v2_Oracle.sql` → `02_창의성추가.sql` 순서로 **스크립트 실행(F5)** 합니다.
-   - 01을 다시 실행하면 02의 테이블도 지워지므로 02도 다시 실행합니다.
-   - SQL*Plus로 실행할 때는 한글이 깨지지 않게 먼저 `set NLS_LANG=KOREAN_KOREA.AL32UTF8`
-3. **프로젝트 가져오기** — Eclipse에서 `File → Import → Existing Projects into Workspace`로 MODO_Learn을 가져옵니다. (Java 21, 대상 런타임 Apache Tomcat v10.1)
-4. **서버 실행** — Servers 탭에서 Tomcat v10.1에 MODO_Learn을 추가(Add and Remove)하고 Start 합니다.
-5. **접속** — 브라우저에서 `http://localhost:8080/MODO_Learn` 으로 접속합니다.
+1. **DB 만들기** — MySQL Workbench / DBeaver에서 root 계정으로 접속해 DB를 만듭니다.
+   ```sql
+   CREATE DATABASE modo_learn DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   ```
+2. **테이블 만들기** — `modo_learn` DB를 선택한 상태에서 `MODO_Learn1125_mysql.sql` 전체를 실행합니다. (테이블 31개 · 뷰 5개, 데이터는 없음)
+   - 다시 실행하면 기존 테이블과 데이터가 모두 지워지고 새로 만들어집니다.
+3. **샘플 데이터 (선택)**
+   - `MODO_Learn_dummy_lecture.sql` : 분류 9개 + 강의 10개 (한 번만 실행, 강의 링크는 예시 주소)
+   - `MODO_Learn_a11y_guide_data.sql` : KWCAG 2.2 점검 항목 33개
+4. **프로젝트 가져오기** — Eclipse에서 `File → Import → Existing Projects into Workspace`로 MODO_Learn을 가져옵니다. (Java 21, 대상 런타임 Apache Tomcat v10.1)
+5. **서버 실행** — Servers 탭에서 Tomcat v10.1에 MODO_Learn을 추가(Add and Remove)하고 Start 합니다.
+6. **접속** — 브라우저에서 `http://localhost:8080/MODO_Learn` 으로 접속합니다.
 
-> DB 접속 정보가 다르면 `src/main/java/app.properties`의 `db.url` · `db.user` · `db.password`만 수정하면 됩니다.
+> DB 접속 정보가 다르면 `src/main/java/com/modo/common/util/DBUtil.java`의 `URL` · `USER` · `PASSWORD`를 수정합니다.
 
 ### 테스트 계정
-| 구분 | 아이디 | 비밀번호 | 비고 |
-|---|---|---|---|
-| 일반 회원 | minji2026 | test1234 | 중학교 2학년, 마스코트 Lv2, 오답 1개 |
-| 관리자 | admin | admin1234 | |
+샘플 회원은 넣어 두지 않았습니다. 화면에서 회원가입한 뒤 사용합니다.
+관리자 화면(`/admin/...`)을 쓰려면 가입한 계정의 권한을 바꿉니다.
+```sql
+UPDATE member SET member_role = 'ADMIN' WHERE member_id = '가입한아이디';
+```
 
 ---
 
 ## 📸 시연 화면
-(추후 스크린샷 추가 예정)
+<img width="1831" height="1301" alt="image" src="https://github.com/user-attachments/assets/3257ee70-efe2-416c-a139-5d761ea7e867" />
+<img width="1770" height="1304" alt="image" src="https://github.com/user-attachments/assets/2c72bd7d-05cf-4a65-9f7e-a03f792b782e" />
+
